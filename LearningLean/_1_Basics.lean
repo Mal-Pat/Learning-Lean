@@ -83,7 +83,7 @@ You can compose `Bool` expressions using
 #eval 4 ≤ 7
 #check 4 ≤ 7
 
--- **Note**: You can type `≤` as `\le`
+-- You can type `≤` as `\le`
 
 #eval (1 == 1) && (5 < 3)
 #check (1 == 1) && (5 < 3)
@@ -170,7 +170,7 @@ def XOR (a : Bool) (b : Bool) : Bool :=
 #eval XOR (1 != 3) (3 < 5)
 
 /-
-**Note**: If we have arguments of the same type next to each other,
+If we have arguments of the same type next to each other,
 we can write them together in one bracket
 -/
 
@@ -228,7 +228,7 @@ def can_vote? (age : Nat) : String :=
 #eval can_vote? 18
 
 /-
-**Note**: Do not worry too much about indentation and spaces
+Do not worry too much about indentation and spaces.
 These things do matter in certain cases; but generally, you're fine
 For example, this is perfectly valid Lean code:
 -/
@@ -268,7 +268,7 @@ def is_f_n_even? (f : Nat → Nat) (n : Nat) : Bool :=
 #check is_f_n_even?      -- (Nat → Nat) → Nat → Bool
 #check is_f_n_even? mod5 -- Nat → Bool
 
--- **Note**: `is_f_n_even? mod5` is the same as `is_mod5_even?`
+-- `is_f_n_even? mod5` is the same as `is_mod5_even?`
 
 #eval is_f_n_even? mod5 11
 #eval is_f_n_even? mod5 12
@@ -276,7 +276,7 @@ def is_f_n_even? (f : Nat → Nat) (n : Nat) : Bool :=
 #check_failure is_f_n_even? is_even
 
 /-
-**Note**: You cannot pass a function of the incorrect type.
+You cannot pass a function of the incorrect type.
 In the above example, `is_even` has type `Nat → Bool`,
 whereas `is_f_n_even?` expects it to have type `Nat → Nat`.
 The error message clearly tells us so.
@@ -316,7 +316,7 @@ input like `sum_till_init 4 0`, to understand how it works.
 #eval sum_till_init 100 0
 
 /-
-**Note**: We have to use the `partial` keyword in front of `def`
+We have to use the `partial` keyword in front of `def`
 since Lean is not sure whether this would terminate or not.
 `partial` tells it to not worry about that and run it anyway.
 There is a way to write this such that termination is proven,
