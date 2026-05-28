@@ -1,8 +1,8 @@
 /-!
 # Arithmetic Expressions
 
-Use `#eval <arith_expr>` to evaluate an arithmetic expression.
-Use `#check <arith_expr>` to check the type of an arithmetic expression.
+`#eval <arith_expr>` evaluates an arithmetic expression.
+`#check <arith_expr>` shows the type of an arithmetic expression.
 -/
 
 #eval 1
@@ -128,19 +128,31 @@ The type will be `<args> → <output_type>`
 Use `#eval <name> <args>` to evaluate the function at some args.
 -/
 
-/-- Defining a constant without any args -/
+/-- A constant without any args -/
 def two : Nat := 2
 
 #check two
 #eval two
 
-/-- Defining a function that adds 1 to a Nat -/
+/-- A function that adds 1 to `n` -/
 def add_one (n : Nat) : Nat := n + 1
 
 #check add_one
 #eval add_one 3
 
-/-- Defining a function that checks is a number is even -/
+/-- A function that calculates `n` mod 5 -/
+def mod5 (n : Nat) : Nat := n % 5
+
+#check mod5
+#eval mod5 8
+
+/-- A function that calculates `n` squared -/
+def sq (n : Nat) : Nat := n ^ 2
+
+#check sq
+#eval sq 6
+
+/-- A function that checks if a number is even -/
 def is_even (n : Nat) : Bool :=
   n % 2 == 0
 
@@ -171,9 +183,33 @@ def XOR' (a b : Bool) : Bool :=
 #eval XOR' (1 != 3) (3 < 5)
 
 /-
-Characters like `?`, `!`, `'` can be part of function names,
-except at the start
+Characters like `?`, `!`, `'` can be part of function
+names, except at the start
 -/
+
+/-
+You can also partially apply the arguments to a function.
+For example, just providing the first argument to `XOR'`
+results in a function from `Bool → Bool`.
+-/
+
+#check XOR'            -- `Bool → Bool → Bool`
+#check XOR' true       -- `Bool → Bool`
+#check XOR' true false -- `Bool`
+
+/-
+You can compose two functions as shown below, as long as
+the output type of the inner function matches the input
+type of the outer function.
+-/
+
+/-- A function that checks if `n` mod 5 is even or not -/
+def is_mod5_even? (n : Nat) : Bool :=
+  is_even (mod5 n)
+
+#check is_mod5_even?
+#eval is_mod5_even? 11
+#eval is_mod5_even? 12
 
 /-!
 # If-Else Statement
@@ -217,6 +253,39 @@ def
 #check can_vote??
 #eval can_vote?? 15
 #eval can_vote?? 18
+
+/-
+# Functions as arguments
+
+You can also pass functions as arguments to other functions.
+Ensure you correctly specify the full type of the function.
+-/
+
+/-- A function that checks if `f n` is even or not -/
+def is_f_n_even? (f : Nat → Nat) (n : Nat) : Bool :=
+  is_even (f n)
+
+#check is_f_n_even?      -- (Nat → Nat) → Nat → Bool
+#check is_f_n_even? mod5 -- Nat → Bool
+
+-- **Note**: `is_f_n_even? mod5` is the same as `is_mod5_even?`
+
+#eval is_f_n_even? mod5 11
+#eval is_f_n_even? mod5 12
+
+#check_failure is_f_n_even? is_even
+
+/-
+**Note**: You cannot pass a function of the incorrect type.
+In the above example, `is_even` has type `Nat → Bool`,
+whereas `is_f_n_even?` expects it to have type `Nat → Nat`.
+The error message clearly tells us so.
+-/
+
+/-
+The `#check_failure` command helps us avoid an error warning
+while still displaying the error message.
+-/
 
 /-!
 # Recursion
@@ -312,5 +381,10 @@ Do evaluate your functions on sufficient number of test inputs.
 
 11. Define an `is_prime?` function that checks whether a natural
   number is prime or not.
+
+12. Define an `f_sum` function that takes in a `Nat → Nat` function
+  and a number `n`, and calculates `(f 0) + ... + (f n)`.
+  Using this, create a function `sq_sum` that given an `n`,
+  calculates `0 ^ 2 + ... + n ^ 2`.
 
 -/
