@@ -229,12 +229,13 @@ theorem z_lt_two' (h : 0 < 1 → 0 < 2) (z_lt_o : 0 < 1)
 By the way, there are multiple ways of
 automatically proving inequalities.
 
-Use the `decide`, `simp` or `linarith` tactics
+Use the `decide`, `simp`, `linarith` or `grind` tactics
 -/
 
 theorem five_lt_six_1 : 5 < 6 := by decide
 theorem five_lt_six_2 : 5 < 6 := by simp
 theorem five_lt_six_3 : 5 < 6 := by linarith
+theorem five_lt_six_4 : 5 < 6 := by grind
 
 /-
 Let's try to prove `∃ n : Nat, n + 1 < 2`
@@ -273,7 +274,7 @@ You can choose any name for the theorem and assumptions.
 9. Prove that there exists a natural `n` such that for any natural `m`, `m + n = n`.
    Use the in-built theorem `Nat.add_zero`, which is a proof of `∀ n : Nat, n + 0 = n`.
 10. Assuming that for any integer `z` (`z : Int`), `z ≤ 0` implies `0 ≤ |z|`,
-    prove that `0 ≤ |-2|`, without using the `simp` or `decide` tactic.
+    prove that `0 ≤ |-2|`, without using the `simp`, `grind`, or `decide` tactic.
     You can use the `linarith` tactic.
     (`|z|` means absolute value of `z`) (type `≤` as `\le`)
 
@@ -291,5 +292,216 @@ You can choose any name for the theorem and assumptions.
     (you can use the `intro` tactic to introduce multiple hypotheses at once, like `intro a b c`)
 -/
 
-#check Nat.zero_mul
+/-
+Let's prove that `0 < 1 ∧ 1 < 2`.
+
+Here, `∧` means "and"; type it as `\and`
+-/
+
+theorem double_ineq : 0 < 1 ∧ 1 < 2 := by
+  -- take a look at the goal
+  -- use the `constructor` tactic to take the goal apart
+  constructor
+  -- we now have two goals - `left` and `right`
+  -- clearly, the `decide` tactic should handle both goals
+  -- the current goal is `left`
+  · decide
+  -- only goal `right` left now
+  · decide
+  -- it looks neat to use `·` to separate the proofs of different goals
+  -- type it as `\.`
+
+/-
+Suppose tactic `tac1` splits the goal into multiple parts,
+and tactic `tac2` can solve each goal,
+use `tac1 <;> tac2` to solve the entire goal.
+-/
+
+theorem double_ineq' : 0 < 1 ∧ 1 < 2 := by
+  constructor <;> decide
+
+/-
+Suppose we were given the theorem `z_lt_two` (line 151)
+with the two arguments `h` and `z_lt_o` merged into
+one argument with an `and` statement.
+
+The meaning of the theorem has not changed.
+-/
+
+theorem z_lt_two'' (h : (0 < 1 → 0 < 2) ∧ 0 < 1)
+    : 0 < 2 := by
+  -- take a look at the hypotheses we have
+  -- we can take apart `h` into `h1` and `h2`
+  -- use the `obtain` tactic to achieve this
+  obtain ⟨h1, h2⟩ := h
+  -- we now have the same goal state as the original `z_lt_two` theorem
+  -- use the `apply` and `exact` tactics to solve the goal
+  apply h1
+  exact h2
+
+/-
+Let's assume that for some `n : Nat`,
+we know that `∃ m, 2 * m = n`.
+Can we show that `∃ k, 2 * k = n + 2`?
+-/
+
+theorem next_even (n : Nat) (h : ∃ m, 2 * m = n)
+    : ∃ k, 2 * k = n + 2 := by
+  -- there must be an `m` which satisfies `2 * m = n`
+  -- use the `obtain` tactic to obtain `m` along with
+  -- the proof `hm` that `2 * m = n`
+  obtain ⟨m, hm⟩ := h
+  -- clearly, the `k` in the goal must be `m + 1`
+  -- use the `use` tactic to set its value as `m + 1`
+  use m + 1
+  -- the `linarith` tactic can solve this goal now
+  linarith
+
+/-
+Suppose we are given that for some `n`, `n = 1`.
+Prove that `n + 1 = 2`
+-/
+
+theorem substitute (n : Nat) (h : n = 1)
+    : n < 2 := by
+  -- take a look at the hypotheses
+  -- we want to substitute `n` as `1` in the goal
+  -- use the `rw [_]` (rewrite) tactic
+  rw [h]
+  -- `1` is now in place of `n` in the goal
+  -- use `decide` to solve the goal
+  decide
+
+/-
+If we reverse `h` to be a proof of `1 = n`,
+the `rw` tactic does not work anymore.
+
+If `h` is a proof of an equation,
+`rw [h]` substitutes the LHS with the RHS.
+`rw [← h]` substitutes the RHS with the LHS.
+(type `←` as `\l`)
+-/
+
+theorem substitute_rev (n : Nat) (h : 1 = n)
+    : n < 2 := by
+  -- take a look at the hypotheses
+  -- we want to substitute `n` as `1` in the goal
+  -- use the `rw [← _]` tactic
+  rw [← h]
+  -- `1` is now in place of `n` in the goal
+  -- use `decide` to solve the goal
+  decide
+
+/-
+Suppose we were given that some `n` is either 6 or 14,
+and we have to prove that `∃ m, 2 * m = n`.
+
+`∨` means "or"; type it as `\or`
+-/
+
+theorem either_even (n : Nat) (h : n = 6 ∨ n = 14)
+    : ∃ m, 2 * m = n := by
+  -- take a look at the hypotheses
+  -- use the `rcases` tactic to split `h`
+  -- into either `h1` or `h2`
+  rcases h with hl | hr
+  -- the first case is `inl`, with `h1 : n = 6`
+  -- use the `rw [_]` tactic
+  · rw [hl]
+    use 3
+    -- the goal produced after `use 3` would be `2 * 3 = 6`
+    -- the `use` tactic tries to automatically prove this
+    -- and it is able to, which solves the goal
+  -- the second case is `inr`, with `h2 : n = 14`
+  · rw [hr]
+    use 7
+
+/-
+Suppose we were given that some `n` is either 6 or 14,
+and we have to prove that either `n - 1 = 5` or `n + 1 = 15`.
+-/
+
+theorem weird_either (n : Nat) (h : n = 6 ∨ n = 14)
+    : n + 1 = 15 ∨ n - 1 = 5 := by
+  -- use the `rcases` tactic to split `h`
+  -- into either `h1` or `h2`
+  rcases h with hl | hr
+  -- the first case is `inl`, with `h1 : n = 6`
+  -- since the goal is an `or` statement,
+  -- we can pick which side we want to prove
+  -- use the `right` tactic to pick the right side of goal
+  · right
+    rw [hl]
+    -- the goal produced after `rw [h1]` would be `6 - 1 = 5`
+    -- the `rw` tactic tries to automatically prove this
+    -- and it is able to, which solves the goal
+  -- for the `inr` case with `h2 : n = 14`
+  -- use the `left` tactic to pick the left side of goal
+  · left
+    rw [hr]
+
+/-
+Check out the signatures of the following in-built theorems
+-/
+
 #check Nat.add_zero
+#check Nat.zero_add
+#check Nat.mul_zero
+#check Nat.zero_mul
+#check Nat.add_comm
+#check Nat.add_assoc
+#check Nat.mul_comm
+#check Nat.mul_assoc
+#check Nat.mul_add
+#check Nat.add_mul
+
+/-
+We can use some of these in the `rw` tactic to solve equations.
+-/
+
+theorem calc1 (a b c d : Nat) (h : a * b = d)
+    : a * (b + c) = c * a + d := by
+  rw [Nat.mul_add]
+  rw [h]
+  rw [Nat.add_comm]
+  rw [Nat.mul_comm]
+
+theorem calc2 (a b c d : Nat)
+    : a * (b * (c + d) + c) = c * a + b * (d + c) * a := by
+  rw [Nat.mul_add]
+  rw [Nat.add_comm]
+  rw [Nat.mul_comm]
+  -- I want to change `a * (b * (c + d))` to `(b * (c + d)) * a`
+  -- but `rw [Nat.mul_comm]` would flip `c * a` to `a * c`,
+  -- as it occurs first
+  -- use the `nth_rewrite` tactic with `2` to target the second one
+  nth_rewrite 2 [Nat.mul_comm]
+  -- another way is to specify the arguments to the theorem
+  -- to target `c + d` for `Nat.add_comm`,
+  -- specifying `c` is enough to find `c + d` to target
+  rw [Nat.add_comm c]
+
+/-
+Of course, this is quite tedious.
+Use automated tactics like `grind` to solve these.
+-/
+
+theorem calc1' (a b c d : Nat) (h : a * b = d)
+    : a * (b + c) = c * a + d := by
+  grind
+
+theorem calc2' (a b c d : Nat)
+    : a * (b * (c + d) + c) = c * a + b * (d + c) * a := by
+  grind
+
+/-
+# Exercises
+
+Ensure that you write the theorem statement correctly from the question.
+You can choose any name for the theorem and assumptions.
+
+## Easy
+
+1. Prove that there exists `x` and `y` such that `2 * x + y = 4` and `x + 2 * y = 5`
+
+-/
