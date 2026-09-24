@@ -567,3 +567,308 @@ theorem form_C : ∀ n : ℕ, n ≥ 10 → n ≥ 5 := by sorry
 #check form_A
 #check form_B
 #check form_C
+
+/-!
+## 7. Mathematical proofs using Tactics
+
+Let's go through the proofs below and understand what's going on.
+-/
+
+/-
+### 1. There are infinitely many primes
+
+Problem statement: Above every natural-number bound there is a prime.
+
+Natural language proof: Fix a bound `N` and consider `N! + 1` (Lean writes
+the factorial as `N.factorial`). This number exceeds 1, so Mathlib's
+`Nat.exists_prime_and_dvd` supplies a prime `p` dividing it. Suppose that
+`p ≤ N`. Since `p` is positive, Mathlib's `Nat.dvd_factorial` then says that
+`p` divides `N!`. A number dividing both `N!` and `N! + 1` divides 1, which
+is impossible for a prime. Thus `p > N`, and this `p` is the required prime.
+-/
+
+theorem workshop_infinitely_many_primes :
+    ∀ N : ℕ, ∃ p : ℕ, Nat.Prime p ∧ N < p := by
+  intro N
+  have pNotOne : N.factorial + 1 ≠ 1 := by
+    have pPositive : 0 < N.factorial := Nat.factorial_pos N
+    linarith only [pPositive]
+  obtain ⟨p, pPrime, pDiv⟩ := Nat.exists_prime_and_dvd pNotOne
+  use p
+  constructor
+  · exact pPrime
+  · by_contra pNotLarge
+    push Not at pNotLarge
+    have pDivFactorial : p ∣ N.factorial :=
+      Nat.dvd_factorial pPrime.pos pNotLarge
+    have pDivOne : p ∣ 1 :=
+      (Nat.dvd_add_iff_right pDivFactorial).mpr pDiv
+    exact pPrime.not_dvd_one pDivOne
+
+/-
+### 2. There are infinitely many odd primes
+
+Problem statement: However far along the natural numbers we go, there is a
+larger prime whose remainder modulo 2 is 1.
+
+Natural language proof: Fix `N` and use Euclid's theorem above with the
+larger bound `N + 3`. It supplies a prime `p` above that bound, so `p` cannot
+equal 2. Mathlib's `Nat.Prime.eq_two_or_odd` says every prime is either 2 or
+odd. The first case contradicts `p ≠ 2`; in the second, choose `p` and
+combine its size, primality, and oddness.
+-/
+
+theorem workshop_infinitely_many_odd_primes :
+    ∀ N : ℕ, ∃ p : ℕ, N < p ∧ Nat.Prime p ∧ p % 2 = 1 := by
+  intro N
+  obtain ⟨p, pPrime, pLarge⟩ := workshop_infinitely_many_primes (N + 3)
+  have pNotTwo : p ≠ 2 := by linarith only [pLarge]
+  have pParity : p = 2 ∨ p % 2 = 1 := pPrime.eq_two_or_odd
+  rcases pParity with pTwo | pOdd
+  · exact False.elim (pNotTwo pTwo)
+  · use p
+    constructor
+    · linarith only [pLarge]
+    · constructor
+      · exact pPrime
+      · exact pOdd
+
+/-
+### 3. A prime divides a square exactly when it divides its base
+
+Problem statement: For a prime `p`, divisibility of `n * n` by `p` is
+equivalent to divisibility of `n` by `p`.
+
+Natural language proof: Fix a prime `p` and a natural number `n`. Suppose
+first that `p` divides `n * n`. Mathlib's `pPrime.dvd_mul` says that `p`
+divides the first or second factor; both factors are `n`, so either case
+gives `p ∣ n`. Conversely, if `p ∣ n`, multiplying `n` by another `n` keeps
+the product divisible by `p`. These are the two directions of the equivalence.
+-/
+
+theorem workshop_prime_divides_square_iff :
+    ∀ p n : ℕ, Nat.Prime p → (p ∣ n * n ↔ p ∣ n) := by
+  intro p n pPrime
+  constructor
+  · intro pDivSquare
+    have pChoice : p ∣ n ∨ p ∣ n := by
+      exact (Nat.Prime.dvd_mul pPrime).mp pDivSquare
+    rcases pChoice with pDiv | pDiv
+    · exact pDiv
+    · exact pDiv
+  · intro pDiv
+    exact dvd_mul_of_dvd_left pDiv n
+
+/-
+### 4. The square root of two is irrational
+
+Problem statement: No two coprime natural numbers `m` and `n` satisfy
+`m² = 2n²`. A rational square root of 2 could be written as a fraction
+`m/n` in lowest terms, so this is the key arithmetic form of the familiar
+irrationality theorem.
+
+Natural language proof: Suppose coprime `m` and `n` satisfy the equation.
+Then 2 divides `m²`, so theorem 4 shows that 2 divides `m`. Write
+`m = 2k`. Substituting gives `n² = 2k²`, so 2 also divides `n²`, and
+theorem 4 shows that 2 divides `n`. Thus 2 divides `gcd(m,n)`. But
+coprimality says this gcd is 1, and 2 cannot divide 1: a contradiction.
+-/
+
+theorem workshop_sqrt_two_irrational :
+    ∀ m n : ℕ, Nat.Coprime m n → m * m ≠ 2 * (n * n) := by
+  intro m n pCoprime pEq
+  have pPrime2 : Nat.Prime 2 := by norm_num
+  have pDivSquareM : 2 ∣ m * m := by
+    rw [pEq]
+    use n * n
+  have pDivM : 2 ∣ m := by
+    have := workshop_prime_divides_square_iff 2 m pPrime2
+    exact this.mp pDivSquareM
+  have pDivSquareN : 2 ∣ n * n := by
+    obtain ⟨k, pMk⟩ := pDivM
+    use k * k
+    rw [pMk] at pEq
+    linarith
+  have pDivN : 2 ∣ n := by
+    have := workshop_prime_divides_square_iff 2 n pPrime2
+    exact this.mp pDivSquareN
+  have pDivGcd : 2 ∣ Nat.gcd m n := by
+    exact Nat.dvd_gcd pDivM pDivN
+  have pGcd : Nat.gcd m n = 1 := by
+    exact pCoprime
+  rw [pGcd] at pDivGcd
+  norm_num at pDivGcd
+
+/-
+### 5. Infinitely many rationals lie in every rational interval
+
+Problem statement: If rational numbers `a < b`, one can construct a
+different rational number inside `(a, b)` for every natural number.
+
+Natural language proof: For each `n`, take
+`f(n) = a + (b - a)/(n + 2)`. The fraction added to `a` is positive
+because `b - a > 0`. It is smaller than `b - a` because `n + 2 > 1`,
+so `a < f(n) < b`. To see that all these points are distinct, suppose
+`f(i) = f(j)`. Subtract `a` and cross-multiply the nonzero denominators.
+Cancelling the positive factor `b - a` leaves `j + 2 = i + 2`, hence
+`i = j`. Thus `f` lists infinitely many distinct points of the interval.
+-/
+
+theorem workshop_infinitely_many_rationals_in_interval :
+    ∀ a b : ℚ, a < b →
+      ∃ f : ℕ → ℚ,
+        (∀ n, a < f n ∧ f n < b) ∧ f.Injective := by
+  intro a b pLess
+  let f : ℕ → ℚ := fun n => a + (b - a) / ((n : ℚ) + 2)
+  use f
+  constructor
+  · intro n
+    dsimp [f]
+    have pDiff : 0 < b - a := by linarith
+    have pDen : 0 < (n : ℚ) + 2 := by linarith
+    have pN : 0 ≤ (n : ℚ) := Nat.cast_nonneg n
+    have pDenOne : 1 < (n : ℚ) + 2 := by linarith
+    constructor
+    · have pDivPos : 0 < (b - a) / ((n : ℚ) + 2) := div_pos pDiff pDen
+      linarith
+    · have pDivLt : (b - a) / ((n : ℚ) + 2) < b - a := by
+        apply (div_lt_iff₀ pDen).mpr
+        have := Rat.mul_lt_mul_of_pos_left pDenOne pDiff
+        linarith
+      linarith
+  · unfold Function.Injective
+    intro i j pEq
+    dsimp [f] at pEq
+    have pi : ((i : ℚ) + 2) ≠ 0 := by linarith
+    have pj : ((j : ℚ) + 2) ≠ 0 := by linarith
+    have pDiff : b - a ≠ 0 := by linarith
+    have pDivEq : (b - a) / ((i : ℚ) + 2) =
+        (b - a) / ((j : ℚ) + 2) := by linarith
+    have pCross := (div_eq_div_iff pi pj).mp pDivEq
+    have pDenEq : ((j : ℚ) + 2) = ((i : ℚ) + 2) := by
+      exact mul_left_cancel₀ pDiff pCross
+    have pCasts : (i : ℚ) = (j : ℚ) := by linarith
+    exact_mod_cast pCasts
+
+/-
+### 6. Cantor's diagonal theorem for natural-number predicates
+
+Problem statement: No sequence can list every property of natural
+numbers. Here `ℕ → Prop` is a property: it assigns each natural number
+a proposition, such as "this number is even." A function
+`f : ℕ → (ℕ → Prop)` is a proposed numbered list of all such properties.
+
+Natural language proof: Given any proposed list `f`, define a new
+property `S` by saying that `S(n)` holds exactly when `f(n)` does *not*
+hold at `n`. If `S` were the `n`th property on the list, then evaluating
+both at `n` would say `f(n)(n)` holds exactly when it does not hold.
+If it holds, this equivalence says it does not; if it does not, the
+equivalence says it does. Either way is impossible. Hence `S` is absent
+from the list, so no list can contain every such property.
+-/
+
+theorem workshop_diagonal :
+    ∀ f : ℕ → (ℕ → Prop), ∃ S : ℕ → Prop, ∀ n : ℕ, f n ≠ S := by
+  intro f
+  let S : ℕ → Prop := fun n => ¬ f n n
+  use S
+  intro n pEq
+  have pAtEq := congrArg (fun g : ℕ → Prop => g n) pEq
+  unfold S at pAtEq
+  have pAt : f n n ↔ ¬ f n n := iff_of_eq pAtEq
+  have pEm := Classical.em (f n n)
+  rcases pEm with pP | pN
+  · have := pAt.mp pP
+    exact this pP
+  · have := pAt.mpr pN
+    exact pN this
+
+/-
+### 7. The two-dimensional Cauchy-Schwarz inequality
+
+Problem statement: For real numbers `a`, `b`, `c`, and `d`,
+`(ac + bd)² ≤ (a² + b²)(c² + d²)`, with equality exactly when
+`ad = bc`.
+
+Natural language proof: Expand both sides and subtract. The difference
+between the right and left sides is `(ad - bc)²`, which is nonnegative.
+This proves the inequality. Equality holds precisely when that square
+is zero, and over the reals this happens precisely when `ad - bc = 0`,
+or equivalently `ad = bc`. Lean's `ring` tactic verifies the expansion.
+-/
+
+theorem workshop_cauchy_schwarz (a b c d : ℝ) :
+    (a * c + b * d) ^ 2 ≤ (a ^ 2 + b ^ 2) * (c ^ 2 + d ^ 2) ∧
+    ((a * c + b * d) ^ 2 = (a ^ 2 + b ^ 2) * (c ^ 2 + d ^ 2) ↔
+      a * d = b * c) := by
+  have pIdentity :
+      (a ^ 2 + b ^ 2) * (c ^ 2 + d ^ 2) =
+        (a * c + b * d) ^ 2 + (a * d - b * c) ^ 2 := by ring
+  constructor
+  · rw [pIdentity]
+    exact le_add_of_nonneg_right (sq_nonneg (a * d - b * c))
+  · rw [pIdentity]
+    constructor
+    · intro pEq
+      have pZero : (a * d - b * c) ^ 2 = 0 := by linarith
+      nlinarith
+    · intro pCollinear
+      have pZero : a * d - b * c = 0 := sub_eq_zero.mpr pCollinear
+      rw [pZero]
+      ring
+
+/-
+### 8. Existence and uniqueness of a nonnegative square root
+
+Problem statement: Every nonnegative real number has exactly one
+nonnegative real square root.
+
+Natural language proof: Fix `x ≥ 0`. Choose `Real.sqrt x`; Mathlib's
+`Real.sqrt_nonneg` says it is nonnegative, and `Real.sq_sqrt` says that
+its square is `x`. Now suppose another nonnegative number `y` also
+has square `x`. Mathlib's `Real.sqrt_eq_iff_mul_self_eq` says that, for
+nonnegative `x` and `y`, `Real.sqrt x = y` exactly when `x = y * y`.
+The assumed square equation gives this equality, so `y = Real.sqrt x`.
+-/
+
+theorem workshop_square_root_unique :
+    ∀ x : ℝ, 0 ≤ x → ∃! y : ℝ, 0 ≤ y ∧ y * y = x := by
+  intro x pxNonneg
+  use Real.sqrt x
+  constructor
+  · constructor
+    · exact Real.sqrt_nonneg x
+    · exact Real.mul_self_sqrt pxNonneg
+  · intro y py
+    obtain ⟨pyNonneg, pySquare⟩ := py
+    have pImp := (Real.sqrt_eq_iff_mul_self_eq pxNonneg pyNonneg).mpr
+    have pGoal := pImp (Eq.symm pySquare)
+    exact (Eq.symm pGoal)
+
+/-
+### 9. A product of sums of two squares is another such sum
+
+Problem statement: If each of two integers is a sum of two squares,
+then their product is also a sum of two squares.
+
+Natural language proof: Extract a pair of squares representing the first
+number and another pair representing the second. If the two pairs are
+`(x, y)` and `(u, v)`, use `xu - yv` and `xv + yu` as the new pair. The
+Brahmagupta--Fibonacci identity
+`(x² + y²)(u² + v²) = (xu - yv)² + (xv + yu)²`
+shows that their squares sum to the product. Lean's `ring` tactic checks
+the polynomial identity.
+-/
+
+theorem workshop_two_square_products
+    (a b : ℤ)
+    (pRepresentations :
+      (∃ x y : ℤ, a = x ^ 2 + y ^ 2) ∧
+      (∃ u v : ℤ, b = u ^ 2 + v ^ 2)) :
+    ∃ r s : ℤ, a * b = r ^ 2 + s ^ 2 := by
+  obtain ⟨pa, pb⟩ := pRepresentations
+  obtain ⟨x, y, pA⟩ := pa
+  obtain ⟨u, v, pB⟩ := pb
+  use x * u - y * v, x * v + y * u
+  rw [pA, pB]
+  ring
