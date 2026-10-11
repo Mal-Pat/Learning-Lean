@@ -1,0 +1,661 @@
+% Based on Basics.lean. Compile with: pdflatex Basics.tex (twice).
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage[a4paper,left=20mm,right=20mm,top=18mm,bottom=18mm,headheight=14pt,headsep=6mm,footskip=9mm]{geometry}
+\usepackage{color,array,fancyhdr,multicol}
+\newcommand{\href}[2]{\leavevmode\pdfstartlink attr{/Border[0 0 0]} user{/Subtype/Link /A<</Type/Action /S/URI /URI(#1)>>}#2\pdfendlink}
+\pdfgentounicode=1
+\newcommand{\leansymbol}[2]{\leavevmode\pdfliteral direct{/Span <</ActualText <FEFF#1>>> BDC}\ensuremath{#2}\pdfliteral direct{EMC}}
+\DeclareUnicodeCharacter{2115}{\leansymbol{2115}{\mathbb{N}}}
+\DeclareUnicodeCharacter{2124}{\leansymbol{2124}{\mathbb{Z}}}
+\DeclareUnicodeCharacter{211A}{\leansymbol{211A}{\mathbb{Q}}}
+\DeclareUnicodeCharacter{2192}{\leansymbol{2192}{\rightarrow}}
+\DeclareUnicodeCharacter{21A6}{\leansymbol{21A6}{\mapsto}}
+\DeclareUnicodeCharacter{2264}{\leansymbol{2264}{\leq}}
+\DeclareUnicodeCharacter{2260}{\leansymbol{2260}{\neq}}
+\DeclareUnicodeCharacter{00B2}{\leansymbol{00B2}{{}^{2}}}
+\DeclareUnicodeCharacter{00B3}{\leansymbol{00B3}{{}^{3}}}
+\definecolor{ink}{rgb}{0.12,0.17,0.21}
+\definecolor{teal}{rgb}{0.00,0.36,0.38}
+\definecolor{muted}{rgb}{0.38,0.43,0.46}
+\definecolor{codebg}{rgb}{0.95,0.97,0.97}
+\definecolor{rulegray}{rgb}{0.79,0.85,0.85}
+\color{ink}
+\pdfinfo{/Title (Introduction to Lean: Basics) /Author (Malhar A. Patel) /Subject (Workshop handout for mathematicians) /Keywords (Lean, mathematics, workshop, functions, arithmetic)}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2em}
+\clubpenalty=10000
+\widowpenalty=10000
+\setlength{\columnsep}{7mm}
+\setlength{\multicolsep}{4pt}
+\setlength{\premulticols}{0pt}
+\linespread{1.02}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\scriptsize\color{muted}INTRODUCTION TO LEAN}
+\fancyhead[R]{\sffamily\scriptsize\color{muted}BASICS}
+\fancyfoot[L]{\sffamily\scriptsize\color{muted}Malhar A. Patel}
+\fancyfoot[R]{\sffamily\scriptsize\color{muted}\thepage\ / \pageref{lastpage}}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0pt}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{9pt plus 1pt minus 1pt}{4pt}{\sffamily\large\bfseries\color{teal}\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{7pt plus 1pt}{3pt}{\sffamily\normalsize\bfseries\color{teal}}}
+\makeatother
+\newcommand{\inline}[1]{{\ttfamily\small\pdfnoligatures\font #1}}
+\newsavebox{\leancontent}
+\newenvironment{leanbox}{%
+  \par\nopagebreak[3]\vspace{1pt}\begin{lrbox}{\leancontent}%
+  \begin{minipage}{\dimexpr\linewidth-8pt\relax}%
+  \ttfamily\fontsize{8.5}{10.5}\selectfont\pdfnoligatures\font\setlength{\parskip}{0pt}\raggedright
+}{%
+  \end{minipage}\end{lrbox}%
+  \begingroup\setlength{\fboxsep}{4pt}\colorbox{codebg}{\usebox{\leancontent}}\endgroup\par\vspace{1pt}
+}
+\newenvironment{example}{\par\addvspace{1pt}\noindent\ignorespaces}{\par\addvspace{1pt}}
+\newenvironment{exercisegroup}{\par\addvspace{2pt}\noindent\raggedright\ignorespaces}{\par\addvspace{2pt}}
+\newcommand{\exercise}[1]{\par\addvspace{2pt}\noindent{\sffamily\bfseries\color{teal}Exercise #1.}\enspace\ignorespaces}
+\begin{document}
+{\sffamily\fontsize{20}{24}\selectfont\bfseries Introduction to Lean: Basics\par}
+{\sffamily\normalsize Malhar A. Patel\par}
+\vspace{1pt}
+{\color{teal}\rule{\linewidth}{1.1pt}}\par
+\begin{multicols}{2}
+\raggedcolumns
+% Lean source SHA-256: 337ea85b48a8037bfa334e6dc50bc84ae6aa3d45db9b8f85b4a4c0def30eb2a8
+You can type familiar mathematical symbols directly in the Lean editor. Use the shortcuts below, then press Tab or Space to insert the symbol.
+
+\vspace{3pt}\begingroup\renewcommand{\arraystretch}{1.18}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{0.18\linewidth}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.52\linewidth}@{}}
+\hline\textsf{\textbf{Symbol}} & \textsf{\textbf{Input}} & \textsf{\textbf{Meaning}} \\ \hline
+ℕ & \inline{\textbackslash{}N} & Natural numbers (Nat) \\
+ℤ & \inline{\textbackslash{}Z} & Integers (Int) \\
+ℚ & \inline{\textbackslash{}Q} & Rational numbers (Rat) \\
+→ & \inline{\textbackslash{}to} & Function type \\
+↦ & \inline{\textbackslash{}mapsto} & Maps an argument to a value \\
+≤ & \inline{\textbackslash{}le} & Less than or equal to \\
+≠ & \inline{\textbackslash{}ne} & Not equal to \\
+\hline\end{tabular}\endgroup\par\vspace{1pt}
+As you work through the examples, put your cursor on a command's line to see its output in the Lean Infoview. Try changing a few inputs as you go. For your own notes, use \inline{--} for a line comment or \inline{/- ... -/} for a block comment.
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries import} Mathlib.Data.Rat.Defs\par
+\end{leanbox}
+\section{Checking types and evaluating values}
+\pdfdest name {lesson-1} xyz
+\pdfoutline goto name {lesson-1} {Checking types and evaluating values}
+\begin{example}
+Start with these two commands: \inline{\#check} tells us what kind of object we have, and \inline{\#eval} works out its value. Here, 42 is a natural number.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} 42\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} 42\par
+\end{leanbox}
+\begin{example}
+Our familiar number systems are types in Lean. The natural numbers start at 0. Checking the number systems themselves gives \inline{Type} in each case.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} ℕ\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} ℤ\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} ℚ\par
+\end{leanbox}
+\begin{example}
+We can tell Lean which type to use by writing \inline{(expression : type)}. Here we ask for an integer, so negative values are allowed.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (-7 : ℤ)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} (-7 : ℤ)\par
+\end{leanbox}
+\begin{example}
+Working in ℚ lets us keep fractions exactly, as we would on paper.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (3 / 4 : ℚ)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} (3 / 4 : ℚ)\par
+\end{leanbox}
+\begin{example}
+For text, use double quotes around a string and single quotes around a character. The \inline{++} below joins two strings together.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} "Lean"\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} "Lean"\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} "Hello, " ++ "Lean!"\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} 'L'\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} 'L'\par
+\end{leanbox}
+\section{Arithmetic expressions}
+\pdfdest name {lesson-2} xyz
+\pdfoutline goto name {lesson-2} {Arithmetic expressions}
+\begin{example}
+If we don't specify a type, Lean uses ℕ for whole-number calculations like these. The usual rules for brackets, multiplication, and powers apply.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} 2 + 3 * 4\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} 2 + 3 * 4\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} (2 + 3) * 4\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} 2 \textasciicircum{} 5\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} 17 / 5\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} 17 \% 5\par
+\end{leanbox}
+\begin{example}
+Pay attention to the number system: the same expression can give different results. In ℕ, 2 - 5 must still be a natural number, so it becomes 0. In ℤ, we get -3.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} (2 : ℕ) - 5\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} (2 : ℤ) - 5\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} (7 : ℤ) / 2\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} (7 : ℚ) / 2\par
+\end{leanbox}
+\begin{example}
+For division in ℤ, Lean chooses a nonnegative remainder (Euclidean division). For -7 divided by 3, this means a quotient of -3 and a remainder of 2.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} (-7 : ℤ) / 3\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} (-7 : ℤ) \% 3\par
+\end{leanbox}
+\begin{example}
+The zeros and integer quotients above come from the arithmetic of the chosen type. \inline{\#eval} simply reports the result. There is no fixed size limit for ℕ or ℤ, so large numbers work too, as long as the computer has enough memory.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} (100000000000000000000 : ℕ) + 1\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} (-100000000000000000000 : ℤ) - 1\par
+\end{leanbox}
+\begin{example}
+Division by zero may surprise you: Lean returns 0 in ℕ, ℤ, and ℚ. This convention gives division a value for every input, making it a total function.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} (7 : ℕ) / 0\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} (7 : ℤ) / 0\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} (7 : ℚ) / 0\par
+\end{leanbox}
+\begin{example}
+We still need the usual nonzero assumption when cancelling in ℚ. Dividing by 2 and multiplying by 2 gets us back to 7; doing the same with 0 doesn't.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} ((7 : ℚ) / 2) * 2\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} ((7 : ℚ) / 0) * 0\par
+\end{leanbox}
+\begin{example}
+Sometimes we already have a value in ℕ and want to use it in ℤ or ℚ. Writing the new type outside the old one asks Lean to convert it: this is a cast. The value stays 7, but we can now use the arithmetic of the new number system.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} ((7 : ℕ) : ℤ)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} ((7 : ℕ) : ℤ)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} ((7 : ℕ) : ℚ) / 2\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} ((-3 : ℤ) : ℚ) / 2\par
+\end{leanbox}
+\begin{example}
+The order matters here. If we divide in ℕ first, we have already lost the remainder by the time we cast to ℚ. Put \inline{: ℕ} on the whole inner expression to make sure the calculation happens there. The subtraction examples show the same issue.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} ((7 / 2 : ℕ) : ℚ)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} ((2 : ℕ) : ℤ) - 5\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} ((2 - 5 : ℕ) : ℤ)\par
+\end{leanbox}
+\section{Functions and Definitions}
+\pdfdest name {lesson-3} xyz
+\pdfoutline goto name {lesson-3} {Functions and Definitions}
+\subsection*{Function types and application}
+\begin{example}
+A function of type \inline{A → B} takes an input in \inline{A} and returns an output in \inline{B}. For example, \inline{String.length} counts the characters in a string, so its type is \inline{String → ℕ}. To apply a function, put its input after a space: \inline{f x}. Use \inline{\#check} to inspect its type and \inline{\#eval} to compute its value on an input.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} String.length\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} String.length "Lean"\par
+\end{leanbox}
+\subsection*{Writing functions with \inline{fun}}
+\begin{example}
+Write \inline{fun n : ℕ ↦ n + 1} to describe a function without giving it a name. This is a lambda expression, also called a lambda abstraction. Here \inline{n} is the input, \inline{ℕ} is its type, and the expression after \inline{↦} gives the output: its successor.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} ({\color{teal}\bfseries fun} n : ℕ ↦ n + 1)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} ({\color{teal}\bfseries fun} n : ℕ ↦ n + 1) 4\par
+\end{leanbox}
+\begin{example}
+We can work in other number systems too. This function squares an integer. Use parentheses around a negative input so Lean doesn't read it as subtraction.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} ({\color{teal}\bfseries fun} n : ℤ ↦ n \textasciicircum{} 2)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} ({\color{teal}\bfseries fun} n : ℤ ↦ n \textasciicircum{} 2) (-3)\par
+\end{leanbox}
+\begin{example}
+Here is the function x ↦ x / 2 on ℚ. Try it on an integer and on a fraction.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} ({\color{teal}\bfseries fun} x : ℚ ↦ x / 2)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} ({\color{teal}\bfseries fun} x : ℚ ↦ x / 2) 7\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} ({\color{teal}\bfseries fun} x : ℚ ↦ x / 2) (3 / 4)\par
+\end{leanbox}
+\subsection*{Two ways to write the same function}
+\begin{example}
+With \inline{def}, we can give a function a name and use it without rewriting its formula. In parameter form, the input names and types go beside the function's name. Here \inline{squareInt} takes an integer \inline{n} and returns an integer. The symbol \inline{:=} introduces the expression Lean uses to compute the output.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} squareInt (n : ℤ) : ℤ := n \textasciicircum{} 2\par
+\end{leanbox}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} squareInt\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} squareInt (-3)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} squareInt 5\par
+\end{leanbox}
+\begin{example}
+In lambda form, write the whole function type after the name, then give a lambda expression beginning with \inline{fun}. This defines the same squaring function.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} squareIntLambda : ℤ → ℤ := {\color{teal}\bfseries fun} n ↦ n \textasciicircum{} 2\par
+\end{leanbox}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} squareIntLambda\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} squareIntLambda (-3)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} squareIntLambda 5\par
+\end{leanbox}
+\begin{example}
+The two forms follow these patterns, where \inline{A} and \inline{B} stand for types and \inline{term} is an expression using \inline{x}:
+
+Parameter form: \inline{def name (x : A) : B := term}\par
+Lambda form: \inline{def name : A → B := fun x ↦ term}\par
+To go from parameter form to lambda form, move the input type into the arrow type and the input variable name into \inline{fun}. Keep the formula the same. The input variable name is a placeholder: \inline{fun x : ℤ ↦ x \textasciicircum{} 2} works just as well as \inline{fun n : ℤ ↦ n \textasciicircum{} 2}. Rename it consistently throughout the formula.
+
+\end{example}
+\begin{example}
+The command \inline{\#print} shows the definition Lean has stored. Both function bodies below are \inline{fun n ↦ n \textasciicircum{} 2}, even though we wrote both functions differently.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#print} squareInt\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#print} squareIntLambda\par
+\end{leanbox}
+\subsection*{Building functions from existing functions}
+\begin{example}
+Once a function has a name, we can use it in another definition. Here we square \inline{n} and add \inline{1}. We can also feed the result into \inline{squareInt} again: in \inline{squareInt (squarePlusOne 2)}, the inner application gives \inline{5}, then we square it.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} squarePlusOne (n : ℤ) : ℤ := squareInt n + 1\par
+\end{leanbox}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} squarePlusOne\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} squarePlusOne (-3)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} squareInt (squarePlusOne 2)\par
+\end{leanbox}
+\subsection*{Several inputs and partial application}
+\begin{example}
+We can give a function two inputs: \inline{fun a b : ℕ ↦ a + b} adds two natural numbers. Lean reads \inline{ℕ → ℕ → ℕ} as \inline{ℕ → (ℕ → ℕ)}. Supplying just the first input leaves a function waiting for the second; this is called partial application. Likewise, \inline{f a b} means \inline{(f a) b}: first apply \inline{f} to \inline{a}, then the result to \inline{b}.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} ({\color{teal}\bfseries fun} a b : ℕ ↦ a + b)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} ({\color{teal}\bfseries fun} a b : ℕ ↦ a + b) 3\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} ({\color{teal}\bfseries fun} a b : ℕ ↦ a + b) 3 4\par
+\end{leanbox}
+\begin{example}
+The same idea works with named functions. For two inputs of the same type, we can group their names as \inline{(a b : ℚ)}. Here we take their average.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} averageRat (a b : ℚ) : ℚ := (a + b) / 2\par
+\end{leanbox}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} averageRat\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} averageRat (1 / 3)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} averageRat (1 / 3) (2 / 3)\par
+\end{leanbox}
+\begin{example}
+To rewrite this definition in lambda form, keep the inputs in the same order. These are the general patterns for two inputs, whose types may differ:
+
+Parameter form: \inline{def name (x : A) (y : B) : C := term}\par
+Lambda form: \inline{def name : A → B → C := fun x y ↦ term}\par
+Here \inline{A}, \inline{B}, and \inline{C} stand for types. Changing the input types, their order, or the formula can give a different function.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} averageRatLambda : ℚ → ℚ → ℚ := {\color{teal}\bfseries fun} a b ↦ (a + b) / 2\par
+\end{leanbox}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} averageRat\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} averageRatLambda\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} averageRat 2 5\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} averageRatLambda 2 5\par
+\end{leanbox}
+\subsection*{Functions as inputs}
+\begin{example}
+Functions are values in Lean too, so we can pass one to another function. Here the input \inline{f} has type \inline{ℕ → ℕ}, and the outer function applies \inline{f} to \inline{3}. The parentheses in \inline{(ℕ → ℕ) → ℕ} tell us that the input is itself a function.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} ({\color{teal}\bfseries fun} f : ℕ → ℕ ↦ f 3)\par
+\end{leanbox}
+\begin{example}
+To evaluate this, supply a function for \inline{f}. Passing \inline{n ↦ n²} gives \inline{3² = 9}; passing \inline{n ↦ n + 1} gives \inline{3 + 1 = 4}.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} ({\color{teal}\bfseries fun} f : ℕ → ℕ ↦ f 3) ({\color{teal}\bfseries fun} n : ℕ ↦ n \textasciicircum{} 2)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} ({\color{teal}\bfseries fun} f : ℕ → ℕ ↦ f 3) ({\color{teal}\bfseries fun} n : ℕ ↦ n + 1)\par
+\end{leanbox}
+\begin{example}
+A named function can take a function as an input too. In \inline{applyTwiceInt}, we first apply \inline{f} to \inline{n}, then apply \inline{f} to that result. We can supply either a function we've already named or a lambda expression written directly with \inline{fun}.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} applyTwiceInt (f : ℤ → ℤ) (n : ℤ) : ℤ := f (f n)\par
+\end{leanbox}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} applyTwiceInt\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} applyTwiceInt squareInt (-2)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} applyTwiceInt ({\color{teal}\bfseries fun} n ↦ n + 3) 1\par
+\end{leanbox}
+\section{Reading type signatures}
+\pdfdest name {lesson-4} xyz
+\pdfoutline goto name {lesson-4} {Reading type signatures}
+\begin{example}
+A function's type signature describes the types of its inputs and its output. To view one, write a command such as \inline{\#check applyTwiceInt} and put your cursor on that line to see Lean's response in the Infoview. You can also hover over a function's name in the editor to see its type.
+
+Being able to infer a function's inputs and outputs from its type signature is important in Lean. It tells us what arguments to supply and what kind of result to expect, even before we inspect the definition. The types are fixed, but names for the inputs' roles, such as "step" or "sampling point", are interpretations. Without the function body, the signature alone doesn't tell us those roles or what the function computes. We'll first read just the types, then use the definition to interpret them, choose inputs, check the remaining type, and evaluate.
+
+\end{example}
+\subsection*{Reading a signature with two function inputs}
+\begin{example}
+Consider the signature \inline{(ℚ → ℚ) → (ℕ → ℚ) → ℕ → ℚ}. Read it as "takes a function from \inline{ℚ} to \inline{ℚ}, a function from \inline{ℕ} to \inline{ℚ}, and a natural number; returns a rational number". Keep each parenthesised type together: the first two inputs are whole functions. The final \inline{ℚ} is the result type once all three inputs have been supplied.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} sampleAlong (f : ℚ → ℚ) (s : ℕ → ℚ) (n : ℕ) : ℚ := f (s n)\par
+\end{leanbox}
+\begin{example}
+For \inline{sampleAlong}, we can give the inputs more specific roles: a function to sample, a sequence of sampling points, and an index. The body \inline{f (s n)} tells us how they are used: \inline{n} selects the point \inline{s n}, and we evaluate \inline{f} at that point. This interpretation comes from the definition, not just the signature.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} sampleAlong\par
+\end{leanbox}
+\begin{example}
+Choose \inline{fun x ↦ x \textasciicircum{} 2} for \inline{f} and \inline{fun n ↦ (n : ℚ) / 2} for \inline{s}. After supplying \inline{f}, we still need a sequence and an index. After supplying \inline{s} too, we have a new sequence \inline{ℕ → ℚ}. At index \inline{3}, the point is \inline{3 / 2}, so its square is \inline{9 / 4}. Watch the remaining type as we supply each input.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} sampleAlong ({\color{teal}\bfseries fun} x ↦ x \textasciicircum{} 2)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} sampleAlong ({\color{teal}\bfseries fun} x ↦ x \textasciicircum{} 2) ({\color{teal}\bfseries fun} n ↦ (n : ℚ) / 2)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} sampleAlong ({\color{teal}\bfseries fun} x ↦ x \textasciicircum{} 2) ({\color{teal}\bfseries fun} n ↦ (n : ℚ) / 2) 3\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} sampleAlong ({\color{teal}\bfseries fun} x ↦ x \textasciicircum{} 2) ({\color{teal}\bfseries fun} n ↦ (n : ℚ) / 2) 3\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} sampleAlong ({\color{teal}\bfseries fun} x ↦ 2 * x + 1) ({\color{teal}\bfseries fun} n ↦ (n : ℚ) / 2) 3\par
+\end{leanbox}
+\subsection*{Partial application produces an operator}
+\begin{example}
+Now read \inline{ℚ → (ℚ → ℚ) → ℚ → ℚ}: take a rational number, a function from \inline{ℚ} to \inline{ℚ}, and another rational number; return a rational number.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} forwardDifference (h : ℚ) (f : ℚ → ℚ) (x : ℚ) : ℚ := f (x + h) - f x\par
+\end{leanbox}
+\begin{example}
+For \inline{forwardDifference}, read the inputs as a step \inline{h}, a function \inline{f}, and a point \inline{x}. The body \inline{f (x + h) - f x} gives these roles their meaning: we compare the function's values at \inline{x + h} and \inline{x}. This measures a change in values; dividing by a nonzero step would give a slope.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} forwardDifference\par
+\end{leanbox}
+\begin{example}
+Fix the step at \inline{1}. The remaining type is \inline{(ℚ → ℚ) → ℚ → ℚ}, which we can regroup as \inline{(ℚ → ℚ) → (ℚ → ℚ)} because arrows associate to the right. Read this as "takes a function on the rationals and returns another such function"; we call such a transformation an operator. Supplying the squaring function leaves a function waiting for a point. Supplying \inline{3} then gives \inline{4² - 3² = 7}.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} forwardDifference 1\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} forwardDifference 1 ({\color{teal}\bfseries fun} x ↦ x \textasciicircum{} 2)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} forwardDifference 1 ({\color{teal}\bfseries fun} x ↦ x \textasciicircum{} 2) 3\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} forwardDifference 1 ({\color{teal}\bfseries fun} x ↦ x \textasciicircum{} 2) 3\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} forwardDifference (1 / 2) ({\color{teal}\bfseries fun} x ↦ x \textasciicircum{} 2) 3\par
+\end{leanbox}
+\subsection*{An operator as an input}
+\begin{example}
+\raggedright
+Read \inline{((ℚ → ℚ) → (ℚ → ℚ)) → (ℚ → ℚ) → ℚ → ℚ} in three parts. The first input is an operator that transforms functions on the rationals. The second is a function on the rationals, and the third is a rational number; the result is a rational number. The outer parentheses keep the operator's whole type together.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} applyOperatorTwice (T : (ℚ → ℚ) → (ℚ → ℚ)) (f : ℚ → ℚ) (x : ℚ) : ℚ :=\par
+\hangindent=1em\hangafter=1\strut \hspace*{1.0em}T (T f) x\par
+\end{leanbox}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} applyOperatorTwice\par
+\end{leanbox}
+\begin{example}
+Here \inline{T (T f) x} applies the operator twice to \inline{f}, then evaluates at \inline{x}. The type of \inline{forwardDifference 1} matches the first input, so we can supply it as the operator. We still need a function and a point. Choose \inline{fun x ↦ x \textasciicircum{} 2} and then \inline{3}. This computes a second forward difference: the first differences at \inline{3} and \inline{4} are \inline{7} and \inline{9}, so the result is \inline{9 - 7 = 2}.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} applyOperatorTwice (forwardDifference 1)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} applyOperatorTwice (forwardDifference 1) ({\color{teal}\bfseries fun} x ↦ x \textasciicircum{} 2)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} applyOperatorTwice (forwardDifference 1) ({\color{teal}\bfseries fun} x ↦ x \textasciicircum{} 2) 3\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} applyOperatorTwice (forwardDifference 1) ({\color{teal}\bfseries fun} x ↦ x \textasciicircum{} 2) 3\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} applyOperatorTwice (forwardDifference 1) ({\color{teal}\bfseries fun} x ↦ x \textasciicircum{} 3) 3\par
+\end{leanbox}
+\section{Exercises}
+\pdfdest name {lesson-5} xyz
+\pdfoutline goto name {lesson-5} {Exercises}
+For exercises 1–5, use lambda expressions (\inline{fun}); for exercises 11–13, write definitions in parameter form. Check each function's type and evaluate it at the suggested inputs. For the prediction exercises, write down the type or value you expect, then copy the commands below the comment and run them. For exercises 14–20, practise rewriting and matching definitions in parameter form and lambda form. For exercises 21–24, read type signatures and test your predictions with \inline{\#check}. Some proposed calls are deliberately invalid; try them one at a time, then comment out the rejected calls so your file still compiles.
+
+\begin{exercisegroup}
+\exercise{1}
+Write a function \inline{ℕ → ℕ} that sends \inline{n} to \inline{n² + 3n + 1}. Evaluate it at \inline{0}, \inline{2}, and \inline{5}.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{2}
+Write a function \inline{ℤ → ℤ} that sends \inline{n} to \inline{(n - 2)² - (n + 2)²}. Evaluate it at \inline{-3}, \inline{0}, and \inline{3}.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{3}
+Write a function \inline{ℚ → ℚ} that sends \inline{x} to \inline{1 / (x² + 1)}. Evaluate it at \inline{0}, \inline{1}, and \inline{2}.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{4}
+Write a function \inline{ℕ → ℚ} that sends \inline{n} to \inline{1 / (n + 1)}. Make sure the division happens in \inline{ℚ}. Evaluate it at \inline{0}, \inline{1}, and \inline{3}.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{5}
+Write a function \inline{ℚ → ℚ → ℚ} that takes two numbers and returns their average. Check its type after supplying just the first input, \inline{1 / 3}. Evaluate it on \inline{1 / 3} and \inline{2 / 3}, then on \inline{-2} and \inline{5}.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{6}
+Predict the types reported by \inline{\#check} and the value returned by \#eval.
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} ({\color{teal}\bfseries fun} n : ℕ ↦ (n : ℚ) / 2)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} ({\color{teal}\bfseries fun} n : ℕ ↦ (n : ℚ) / 2) 5\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} ({\color{teal}\bfseries fun} n : ℕ ↦ (n : ℚ) / 2) 5\par
+\end{leanbox}
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{7}
+Predict the types and values below. Watch which number system each function uses.
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} ({\color{teal}\bfseries fun} n : ℕ ↦ n - 5 + 5)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} ({\color{teal}\bfseries fun} n : ℤ ↦ n - 5 + 5)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} ({\color{teal}\bfseries fun} n : ℕ ↦ n - 5 + 5) 3\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} ({\color{teal}\bfseries fun} n : ℤ ↦ n - 5 + 5) 3\par
+\end{leanbox}
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{8}
+A function can take another function as its input. Predict the type and value below. The expression \inline{f (f (-2))} applies \inline{f} twice, starting at \inline{-2}.
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} ({\color{teal}\bfseries fun} f : ℤ → ℤ ↦ f (f (-2)))\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} ({\color{teal}\bfseries fun} f : ℤ → ℤ ↦ f (f (-2))) ({\color{teal}\bfseries fun} n : ℤ ↦ n \textasciicircum{} 2 - 1)\par
+\end{leanbox}
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{9}
+Predict \inline{9 / 4} in \inline{ℕ}, \inline{ℤ}, and \inline{ℚ}. Write a \inline{\#check} and a \inline{\#eval} command for each number system, then run them to check your predictions.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{10}
+Predict the types and values below, paying attention to when each cast happens.
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} ((11 / 4 : ℕ) : ℚ)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} ((11 : ℕ) : ℚ) / 4\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} ((11 / 4 : ℕ) : ℚ)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#eval} ((11 : ℕ) : ℚ) / 4\par
+\end{leanbox}
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{11}
+Define \inline{cubicPolynomial : ℤ → ℤ} to send \inline{n} to \inline{n³ - 2n + 1}. Check its type and evaluate it at \inline{-2}, \inline{0}, and \inline{3}.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{12}
+Define \inline{rationalQuotient} with two integer inputs \inline{a} and \inline{b} and an output in \inline{ℚ}. It should return \inline{a / b}, with the division performed in \inline{ℚ}. Check \inline{rationalQuotient 7}, then evaluate the function on \inline{7} and \inline{2}, on \inline{-3} and \inline{4}, and on \inline{5} and \inline{0}.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{13}
+Define \inline{addImages} to take a function \inline{f : ℤ → ℤ} and two integers \inline{a} and \inline{b}, returning \inline{f a + f b}. Check the type of \inline{addImages squareInt}. Evaluate \inline{addImages squareInt 2 (-3)} and \inline{addImages squarePlusOne 1 2}.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{14}
+Rewrite this definition from parameter form into lambda form, naming it \inline{tripleMinusFourLambda}. Check both types and use \inline{\#print} to compare the stored definitions. Evaluate both functions at \inline{-2}, \inline{0}, and \inline{3}.
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} tripleMinusFour (x : ℤ) : ℤ := 3 * x - 4\par
+\end{leanbox}
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{15}
+Match each definition in parameter form with its equivalent in lambda form. Copy the definitions below into your Lean code, check their types, and evaluate all four on \inline{3} and \inline{5} to check whether your matches are correct.
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} p1 (a b : ℤ) : ℤ := a - 2 * b\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} p2 : ℤ → ℤ → ℤ := {\color{teal}\bfseries fun} x y ↦ x - 2 * y\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} p3 : ℤ → ℤ → ℤ := {\color{teal}\bfseries fun} x y ↦ y - 2 * x\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} p4 (x y : ℤ) : ℤ := y - 2 * x\par
+\end{leanbox}
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{16}
+Which definition in lambda form, \inline{h2} or \inline{h3}, is equivalent to \inline{h1} in parameter form? Copy the definitions into your Lean code and check their types. Predict and evaluate all three at \inline{2}, \inline{5}, and \inline{8}. Find an input where the function not equivalent to \inline{h1} gives a different result from \inline{h1}.
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} h1 (n : ℕ) : ℤ := (n : ℤ) - 5\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} h2 : ℕ → ℤ := {\color{teal}\bfseries fun} n ↦ ((n - 5 : ℕ) : ℤ)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} h3 : ℕ → ℤ := {\color{teal}\bfseries fun} n ↦ (n : ℤ) - 5\par
+\end{leanbox}
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{17}
+Rewrite this definition from parameter form into lambda form, naming it \inline{weightedAverageLambda}. Check both types and use \inline{\#print} to compare the stored definitions. Check the type of each function after supplying \inline{1 / 2} as the first input. Evaluate both on \inline{1 / 2} and \inline{2}, then on \inline{-1} and \inline{4}.
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} weightedAverage (a b : ℚ) : ℚ := (2 * a + b) / 3\par
+\end{leanbox}
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{18}
+Rewrite this definition from parameter form into lambda form, naming it \inline{composeAtLambda}. Check both types and use \inline{\#print} to compare the stored definitions. Evaluate both with \inline{squareInt}, \inline{squarePlusOne}, and \inline{2} as inputs. Then swap the two function inputs and evaluate again.
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} composeAt (f g : ℤ → ℤ) (n : ℤ) : ℤ := f (g n)\par
+\end{leanbox}
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{19}
+Match each definition in parameter form with its equivalent in lambda form. Copy the definitions into your Lean code and check their types. Predict and evaluate all four on \inline{1} and \inline{3}, then on \inline{2} and \inline{0}, to check whether your matches are correct.
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} q1 (a b : ℚ) : ℚ := a / (b + 1)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} q2 : ℚ → ℚ → ℚ := {\color{teal}\bfseries fun} x y ↦ y / (x + 1)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} q3 : ℚ → ℚ → ℚ := {\color{teal}\bfseries fun} x y ↦ x / (y + 1)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} q4 (a b : ℚ) : ℚ := b / (a + 1)\par
+\end{leanbox}
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{20}
+Match each definition in parameter form with its equivalent in lambda form. Copy the definitions into your Lean code and check their types. Predict and evaluate all four with \inline{squareInt} as the function input, first at \inline{2}, then at \inline{-1}, to check whether your matches are correct.
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} r1 (f : ℤ → ℤ) (n : ℤ) : ℤ := f (f n)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} r2 : (ℤ → ℤ) → ℤ → ℤ := {\color{teal}\bfseries fun} g x ↦ g x + x\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} r3 : (ℤ → ℤ) → ℤ → ℤ := {\color{teal}\bfseries fun} g x ↦ g (g x)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} r4 (f : ℤ → ℤ) (n : ℤ) : ℤ := f n + n\par
+\end{leanbox}
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{21}
+A function has signature \inline{(ℚ → ℚ) → (ℕ → ℚ) → ℕ → ℚ}. Which calls below supply valid inputs, in the correct order? Predict the result type of each valid call, then use \inline{\#check} with \inline{sampleAlong} to test your answers.
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut sampleAlong ({\color{teal}\bfseries fun} x : ℚ ↦ x \textasciicircum{} 2) ({\color{teal}\bfseries fun} n : ℕ ↦ (n : ℚ) / 2) 3\par
+\hangindent=1em\hangafter=1\strut sampleAlong ({\color{teal}\bfseries fun} n : ℕ ↦ (n : ℚ) / 2) ({\color{teal}\bfseries fun} x : ℚ ↦ x \textasciicircum{} 2) 3\par
+\hangindent=1em\hangafter=1\strut sampleAlong squareInt ({\color{teal}\bfseries fun} n : ℕ ↦ (n : ℚ) / 2) 3\par
+\hangindent=1em\hangafter=1\strut sampleAlong ({\color{teal}\bfseries fun} x : ℚ ↦ x \textasciicircum{} 2) ({\color{teal}\bfseries fun} n : ℕ ↦ (n : ℚ) / 2) (-1 : ℤ)\par
+\end{leanbox}
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{22}
+Read the signature \inline{ℚ → (ℚ → ℚ) → ℚ → ℚ} of \inline{forwardDifference}. Which calls below are valid? For each valid call, decide whether the result is a rational number or a function, and write its type. Check with \inline{\#check}.
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut forwardDifference (1 / 2)\par
+\hangindent=1em\hangafter=1\strut forwardDifference (1 / 2) ({\color{teal}\bfseries fun} x : ℚ ↦ x \textasciicircum{} 2)\par
+\hangindent=1em\hangafter=1\strut forwardDifference (1 / 2) ({\color{teal}\bfseries fun} x : ℚ ↦ x \textasciicircum{} 2) 3\par
+\hangindent=1em\hangafter=1\strut forwardDifference ({\color{teal}\bfseries fun} x : ℚ ↦ x \textasciicircum{} 2) (1 / 2) 3\par
+\hangindent=1em\hangafter=1\strut forwardDifference (1 / 2) ({\color{teal}\bfseries fun} x : ℚ ↦ x \textasciicircum{} 2) 3 4\par
+\end{leanbox}
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{23}
+The signature of \inline{applyOperatorTwice} is \inline{((ℚ → ℚ) → (ℚ → ℚ)) → (ℚ → ℚ) → ℚ → ℚ}. Which calls below supply a suitable operator as the first input? Check your answers with \inline{\#check}. For each valid call, predict its value and then verify it with \inline{\#eval}.
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut applyOperatorTwice (forwardDifference 1) ({\color{teal}\bfseries fun} x : ℚ ↦ x \textasciicircum{} 2) 3\par
+\hangindent=1em\hangafter=1\strut applyOperatorTwice averageRat ({\color{teal}\bfseries fun} x : ℚ ↦ x \textasciicircum{} 2) 3\par
+\hangindent=1em\hangafter=1\strut applyOperatorTwice (forwardDifference 1 ({\color{teal}\bfseries fun} x : ℚ ↦ x \textasciicircum{} 2)) ({\color{teal}\bfseries fun} x : ℚ ↦ x \textasciicircum{} 2) 3\par
+\hangindent=1em\hangafter=1\strut applyOperatorTwice ({\color{teal}\bfseries fun} f : ℚ → ℚ ↦ {\color{teal}\bfseries fun} x : ℚ ↦ f (x + 1)) ({\color{teal}\bfseries fun} x : ℚ ↦ x \textasciicircum{} 2) 3\par
+\end{leanbox}
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{24}
+Suppose you know only the signature \inline{(ℚ → ℚ) → (ℕ → ℚ) → ℕ → ℚ}. Which readings below are correct? Use \inline{sampleAlong} and \inline{\#check} to test the claimed input types and the types left after partial application.
+
+\begin{list}{\textbullet}{\setlength{\leftmargin}{1em}\setlength{\labelsep}{0.4em}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}\setlength{\topsep}{2pt}}
+\item "It takes a function from \inline{ℚ} to \inline{ℚ}, a function from \inline{ℕ} to \inline{ℚ}, and a natural number, and returns a rational number."
+\item "Its first two inputs are both functions from \inline{ℚ} to \inline{ℚ}."
+\item "After supplying only the first input, the result has type \inline{ℕ → ℚ}."
+\item "After supplying both function inputs, the result has type \inline{ℕ → ℚ}."
+\end{list}
+\end{exercisegroup}
+\label{lastpage}
+\end{multicols}
+\end{document}

@@ -130,63 +130,48 @@ the calculation happens there. The subtraction examples show the same issue.
 #eval ((2 : ℕ) : ℤ) - 5           -- -3: cast before subtracting
 #eval ((2 - 5 : ℕ) : ℤ)           -- 0: subtraction happened in ℕ first
 
-/-! ## 3. Functions and function types -/
+/-! ## 3. Functions and Definitions -/
+
+/-! ### Function types and application -/
 
 /-
-The familiar arrow notation appears in function types: `A → B` takes an input
-in `A` and returns an output in `B`. Write `fun n ↦ ...` to describe the function.
-This one sends `n` to `n + 1`. `#eval` can compute the output on an input.
+A function of type `A → B` takes an input in `A` and returns an output in `B`.
+For example, `String.length` counts the characters in a string, so its type is
+`String → ℕ`. To apply a function, put its input after a space: `f x`.
+Use `#check` to inspect its type and `#eval` to compute its value on an input.
+-/
+#check String.length              -- String → ℕ
+#eval String.length "Lean"        -- 4
+
+/-! ### Writing functions with `fun` -/
+
+/-
+Write `fun n : ℕ ↦ n + 1` to describe a function without giving it a name.
+This is a lambda expression, also called a lambda abstraction. Here `n` is the
+input, `ℕ` is its type, and the expression after `↦` gives the output: its successor.
 -/
 #check (fun n : ℕ ↦ n + 1)       -- ℕ → ℕ
 #eval (fun n : ℕ ↦ n + 1) 4      -- 5
 
 /-
-To apply a function, put its input after a space: `f x`.
+We can work in other number systems too. This function squares an integer.
 Use parentheses around a negative input so Lean doesn't read it as subtraction.
 -/
 #check (fun n : ℤ ↦ n ^ 2)       -- ℤ → ℤ
 #eval (fun n : ℤ ↦ n ^ 2) (-3)   -- 9
-
--- String.length is an existing function: it counts the characters in a string.
-#check String.length              -- String → ℕ
-#eval String.length "Lean"        -- 4
-
-/-
-We can give a function two inputs. Lean reads `ℕ → ℕ → ℕ` as `ℕ → (ℕ → ℕ)`:
-after we supply the first input, we still have a function waiting for the second input.
--/
-#check (fun a b : ℕ ↦ a + b)     -- ℕ → ℕ → ℕ
-#check (fun a b : ℕ ↦ a + b) 3   -- ℕ → ℕ (one argument still needed)
-#eval (fun a b : ℕ ↦ a + b) 3 4  -- 7
 
 -- Here is the function x ↦ x / 2 on ℚ. Try it on an integer and on a fraction.
 #check (fun x : ℚ ↦ x / 2)          -- ℚ → ℚ
 #eval (fun x : ℚ ↦ x / 2) 7         -- 7 / 2
 #eval (fun x : ℚ ↦ x / 2) (3 / 4)   -- 3 / 8
 
-/-! ### Functions as inputs -/
+/-! ### Two ways to write the same function -/
 
 /-
-Functions are values in Lean too, so we can pass one to another function.
-Here the input `f` has type `ℕ → ℕ`, and the outer function applies `f` to 3.
-The parentheses in `(ℕ → ℕ) → ℕ` tell us that the input is itself a function.
--/
-#check (fun f : ℕ → ℕ ↦ f 3)     -- (ℕ → ℕ) → ℕ
-
-/-
-To evaluate this, supply a function for f. Passing n ↦ n² gives 3² = 9;
-passing n ↦ n + 1 gives 3 + 1 = 4.
--/
-#eval (fun f : ℕ → ℕ ↦ f 3) (fun n : ℕ ↦ n ^ 2) -- 9
-#eval (fun f : ℕ → ℕ ↦ f 3) (fun n : ℕ ↦ n + 1) -- 4
-
-/-! ## 4. Definitions: giving functions names -/
-
-/-
-So far, we've written functions using `fun`. With `def`, we can give a function
-a name and use it again without rewriting its formula. Here we use the parameter
-form: squareInt is the name, n is an integer input, and the output is an integer.
-The symbol `:=` introduces the formula Lean uses to compute the output.
+With `def`, we can give a function a name and use it without rewriting its formula.
+In parameter form, the input names and types go beside the function's name.
+Here `squareInt` takes an integer `n` and returns an integer. The symbol `:=`
+introduces the expression Lean uses to compute the output.
 -/
 def squareInt (n : ℤ) : ℤ := n ^ 2
 
@@ -195,18 +180,41 @@ def squareInt (n : ℤ) : ℤ := n ^ 2
 #eval squareInt 5                 -- 25
 
 /-
-We can also use the lambda form: write the whole function type after the name,
-then use `fun` for the formula. This describes the same squaring function as
-the parameter form above. We'll compare these forms in the subsection below.
+In lambda form, write the whole function type after the name, then give a lambda
+expression beginning with `fun`. This defines the same squaring function.
 -/
 def squareIntLambda : ℤ → ℤ := fun n ↦ n ^ 2
 
 #check squareIntLambda            -- ℤ → ℤ
 #eval squareIntLambda (-3)        -- 9
+#eval squareIntLambda 5           -- 25
+
+/-
+The two forms follow these patterns, where `A` and `B` stand for types and
+`term` is an expression using `x`:
+
+Parameter form: `def name (x : A) : B := term`
+Lambda form: `def name : A → B := fun x ↦ term`
+
+To go from parameter form to lambda form, move the input type into the arrow
+type and the input variable name into `fun`. Keep the formula the same.
+The input variable name is a placeholder: `fun x : ℤ ↦ x ^ 2` works just as well as
+`fun n : ℤ ↦ n ^ 2`. Rename it consistently throughout the formula.
+-/
+
+/-
+The command `#print` shows the definition Lean has stored. Both function
+bodies below are `fun n ↦ n ^ 2`, even though we wrote both functions differently.
+-/
+#print squareInt
+#print squareIntLambda
+
+/-! ### Building functions from existing functions -/
 
 /-
 Once a function has a name, we can use it in another definition.
-Here we square n and add 1. We can also feed the result into squareInt again.
+Here we square `n` and add `1`. We can also feed the result into `squareInt` again:
+in `squareInt (squarePlusOne 2)`, the inner application gives `5`, then we square it.
 -/
 def squarePlusOne (n : ℤ) : ℤ := squareInt n + 1
 
@@ -214,9 +222,21 @@ def squarePlusOne (n : ℤ) : ℤ := squareInt n + 1
 #eval squarePlusOne (-3)          -- 10
 #eval squareInt (squarePlusOne 2) -- 25
 
+/-! ### Several inputs and partial application -/
+
 /-
-For two inputs of the same type, we can write `(a b : ℚ)` together.
-As before, giving just one input leaves a function waiting for the second.
+We can give a function two inputs: `fun a b : ℕ ↦ a + b` adds two natural numbers.
+Lean reads `ℕ → ℕ → ℕ` as `ℕ → (ℕ → ℕ)`. Supplying just the first input
+leaves a function waiting for the second; this is called partial application.
+Likewise, `f a b` means `(f a) b`: first apply `f` to `a`, then the result to `b`.
+-/
+#check (fun a b : ℕ ↦ a + b)     -- ℕ → ℕ → ℕ
+#check (fun a b : ℕ ↦ a + b) 3   -- ℕ → ℕ (one argument still needed)
+#eval (fun a b : ℕ ↦ a + b) 3 4  -- 7
+
+/-
+The same idea works with named functions. For two inputs of the same type,
+we can group their names as `(a b : ℚ)`. Here we take their average.
 -/
 def averageRat (a b : ℚ) : ℚ := (a + b) / 2
 
@@ -225,48 +245,14 @@ def averageRat (a b : ℚ) : ℚ := (a + b) / 2
 #eval averageRat (1 / 3) (2 / 3)  -- 1 / 2
 
 /-
-A named function can take a function as an input too. In applyTwiceInt,
-we first apply f to n, then apply f to that result. We can supply either
-a function we've already named or a function written directly with `fun`.
--/
-def applyTwiceInt (f : ℤ → ℤ) (n : ℤ) : ℤ := f (f n)
+To rewrite this definition in lambda form, keep the inputs in the same order.
+These are the general patterns for two inputs, whose types may differ:
 
-#check applyTwiceInt              -- (ℤ → ℤ) → ℤ → ℤ
-#eval applyTwiceInt squareInt (-2) -- 16
-#eval applyTwiceInt (fun n ↦ n + 3) 1 -- 7
+Parameter form: `def name (x : A) (y : B) : C := term`
+Lambda form: `def name : A → B → C := fun x y ↦ term`
 
-/-! ### Two ways to write the same function -/
-
-/-
-We'll use two names for these equivalent ways of writing a definition.
-
-Parameter form: write the input names and types beside the function's name.
-
-def name (x : A) (y : B) : C := term
-
-Lambda form: write the whole function type, then give a lambda expression
-(also called a lambda abstraction) beginning with `fun`.
-
-def name : A → B → C := fun x y ↦ term
-
-Here A, B, and C stand for types, and term is the formula using x and y.
-To go from parameter form to lambda form, move the input types into the arrow
-type and the input names into `fun`. Keep their order and the formula the same.
-These names describe the notation; both forms define the same function.
--/
-
-/-
-We wrote squareInt in parameter form and squareIntLambda in lambda form.
-The command `#print` shows the definition Lean has stored: both function
-bodies are `fun n ↦ n ^ 2`, even though we wrote the inputs in different places.
--/
-#print squareInt
-#print squareIntLambda
-
-/-
-The same idea works for two inputs. Here is averageRat rewritten in lambda form.
-These functions agree for every input because we've only rewritten the
-definition. The evaluations below let us check an example of that.
+Here `A`, `B`, and `C` stand for types.
+Changing the input types, their order, or the formula can give a different function.
 -/
 def averageRatLambda : ℚ → ℚ → ℚ := fun a b ↦ (a + b) / 2
 
@@ -275,113 +261,139 @@ def averageRatLambda : ℚ → ℚ → ℚ := fun a b ↦ (a + b) / 2
 #eval averageRat 2 5              -- 7 / 2
 #eval averageRatLambda 2 5        -- 7 / 2
 
+/-! ### Functions as inputs -/
+
 /-
-The input names are placeholders: `fun x y ↦ (x + y) / 2` works just as well.
-Rename them consistently throughout the formula. Changing the types, the order
-of the inputs, or the formula can give a different function.
+Functions are values in Lean too, so we can pass one to another function.
+Here the input `f` has type `ℕ → ℕ`, and the outer function applies `f` to `3`.
+The parentheses in `(ℕ → ℕ) → ℕ` tell us that the input is itself a function.
+-/
+#check (fun f : ℕ → ℕ ↦ f 3)     -- (ℕ → ℕ) → ℕ
+
+/-
+To evaluate this, supply a function for `f`. Passing `n ↦ n²` gives `3² = 9`;
+passing `n ↦ n + 1` gives `3 + 1 = 4`.
+-/
+#eval (fun f : ℕ → ℕ ↦ f 3) (fun n : ℕ ↦ n ^ 2) -- 9
+#eval (fun f : ℕ → ℕ ↦ f 3) (fun n : ℕ ↦ n + 1) -- 4
+
+/-
+A named function can take a function as an input too. In `applyTwiceInt`,
+we first apply `f` to `n`, then apply `f` to that result. We can supply either
+a function we've already named or a lambda expression written directly with `fun`.
+-/
+def applyTwiceInt (f : ℤ → ℤ) (n : ℤ) : ℤ := f (f n)
+
+#check applyTwiceInt                    -- (ℤ → ℤ) → ℤ → ℤ
+#eval applyTwiceInt squareInt (-2)      -- 16
+#eval applyTwiceInt (fun n ↦ n + 3) 1   -- 7
+
+/-! ## 4. Reading type signatures -/
+
+/-
+A function's type signature describes the types of its inputs and its output.
+To view one, write a command such as `#check applyTwiceInt` and put your cursor
+on that line to see Lean's response in the Infoview. You can also hover over
+a function's name in the editor to see its type.
+
+Being able to infer a function's inputs and outputs from its type signature is
+important in Lean. It tells us what arguments to supply and what kind of result
+to expect, even before we inspect the definition. The types are fixed, but names
+for the inputs' roles, such as "step" or "sampling point", are interpretations.
+Without the function body, the signature alone doesn't tell us those roles
+or what the function computes. We'll first read just the types, then use the
+definition to interpret them, choose inputs, check the remaining type, and evaluate.
 -/
 
--- Reference: https://lean-lang.org/doc/reference/latest/Terms/Functions/
-
-/-! ## 5. Reading type signatures -/
+/-! ### Reading a signature with two function inputs -/
 
 /-
-A type signature tells us what inputs a function accepts and what it returns.
-Read arrows from left to right, keeping each parenthesised type together.
-Arrows associate to the right: `A → B → C` means `A → (B → C)`.
-The signature tells us the types, but we need the definition to know the formula.
--/
-
-/-! ### Number inputs and outputs -/
-
-/-
-Read `ℤ → ℤ` as "takes an integer and returns an integer".
-For example, `squareInt` accepts `-3` and returns `9`.
-Read `ℕ → ℚ` as "takes a natural number and returns a rational number".
-Here the natural number is the index of a term in the sequence `1 / (n + 1)`.
--/
-def reciprocalSuccessor (n : ℕ) : ℚ := 1 / ((n : ℚ) + 1)
-
-#check squareInt                  -- ℤ → ℤ
-#eval squareInt (-3)              -- 9
-#check reciprocalSuccessor        -- ℕ → ℚ
-#eval reciprocalSuccessor 3       -- 1 / 4
-
-/-
-Read `ℚ → ℚ → ℚ` as "takes two rational numbers and returns a rational number".
-We can also read it as "takes a rational number and returns a function `ℚ → ℚ`".
-Both readings describe `averageRat`: supplying `2` leaves a function that
-averages its remaining input with `2`.
--/
-#check averageRat                 -- ℚ → ℚ → ℚ
-#check averageRat 2               -- ℚ → ℚ
-#eval averageRat 2 5              -- 7 / 2
-
-/-! ### A function among the inputs -/
-
-/-
-The forward difference of `f` with step `h` at `x` is `f (x + h) - f x`.
-Its signature is `ℚ → (ℚ → ℚ) → ℚ → ℚ`: take a rational step, a function
-from rationals to rationals, and a rational point; return a rational number.
-The parentheses around `ℚ → ℚ` make the second input a whole function.
-This measures a change in values; dividing by the step would give a slope.
--/
-def forwardDifference (h : ℚ) (f : ℚ → ℚ) (x : ℚ) : ℚ := f (x + h) - f x
-
-#check forwardDifference          -- ℚ → (ℚ → ℚ) → ℚ → ℚ
-#eval forwardDifference 1 (fun x ↦ x ^ 2) 3 -- 7: 4² - 3²
-#eval forwardDifference (1 / 2) (fun x ↦ x ^ 2) 3 -- 13 / 4
-
-/-
-After supplying the step, `forwardDifference 1` has type `(ℚ → ℚ) → (ℚ → ℚ)`.
-Read this as "takes a function on the rationals and returns another such function".
-Such a transformation of functions is often called an operator.
-After supplying the function too, only the point is still needed.
--/
-#check forwardDifference 1        -- (ℚ → ℚ) → ℚ → ℚ
-#check forwardDifference 1 (fun x ↦ x ^ 2) -- ℚ → ℚ
-
-/-! ### Two function inputs -/
-
-/-
-Suppose we want to evaluate `f` along a sequence of rational points `s`.
-Read `(ℚ → ℚ) → (ℕ → ℚ) → ℕ → ℚ` as "takes a function on the rationals,
-a rational-valued sequence, and a natural-number index; returns a rational".
-Here `s n` gives the point, and `f (s n)` gives the value at that point.
-With just `f` and `s` supplied, the output is the sampled sequence `ℕ → ℚ`.
+Consider the signature `(ℚ → ℚ) → (ℕ → ℚ) → ℕ → ℚ`.
+Read it as "takes a function from `ℚ` to `ℚ`, a function from `ℕ` to `ℚ`,
+and a natural number; returns a rational number".
+Keep each parenthesised type together: the first two inputs are whole functions.
+The final `ℚ` is the result type once all three inputs have been supplied.
 -/
 def sampleAlong (f : ℚ → ℚ) (s : ℕ → ℚ) (n : ℕ) : ℚ := f (s n)
 
+/-
+For `sampleAlong`, we can give the inputs more specific roles: a function to
+sample, a sequence of sampling points, and an index. The body `f (s n)` tells us
+how they are used: `n` selects the point `s n`, and we evaluate `f` at that point.
+This interpretation comes from the definition, not just the signature.
+-/
 #check sampleAlong                -- (ℚ → ℚ) → (ℕ → ℚ) → ℕ → ℚ
-#check sampleAlong (fun x ↦ x ^ 2) reciprocalSuccessor -- ℕ → ℚ
-#eval sampleAlong (fun x ↦ x ^ 2) reciprocalSuccessor 3 -- 1 / 16
+
+/-
+Choose `fun x ↦ x ^ 2` for `f` and `fun n ↦ (n : ℚ) / 2` for `s`.
+After supplying `f`, we still need a sequence and an index. After supplying `s`
+too, we have a new sequence `ℕ → ℚ`. At index `3`, the point is `3 / 2`,
+so its square is `9 / 4`. Watch the remaining type as we supply each input.
+-/
+#check sampleAlong (fun x ↦ x ^ 2) -- (ℕ → ℚ) → ℕ → ℚ
+#check sampleAlong (fun x ↦ x ^ 2) (fun n ↦ (n : ℚ) / 2) -- ℕ → ℚ
+#check sampleAlong (fun x ↦ x ^ 2) (fun n ↦ (n : ℚ) / 2) 3 -- ℚ
+#eval sampleAlong (fun x ↦ x ^ 2) (fun n ↦ (n : ℚ) / 2) 3 -- 9 / 4
 #eval sampleAlong (fun x ↦ 2 * x + 1) (fun n ↦ (n : ℚ) / 2) 3 -- 4
+
+/-! ### Partial application produces an operator -/
+
+/-
+Now read `ℚ → (ℚ → ℚ) → ℚ → ℚ`: take a rational number, a function
+from `ℚ` to `ℚ`, and another rational number; return a rational number.
+-/
+def forwardDifference (h : ℚ) (f : ℚ → ℚ) (x : ℚ) : ℚ := f (x + h) - f x
+
+/-
+For `forwardDifference`, read the inputs as a step `h`, a function `f`, and
+a point `x`. The body `f (x + h) - f x` gives these roles their meaning:
+we compare the function's values at `x + h` and `x`. This measures a change
+in values; dividing by a nonzero step would give a slope.
+-/
+#check forwardDifference          -- ℚ → (ℚ → ℚ) → ℚ → ℚ
+
+/-
+Fix the step at `1`. The remaining type is `(ℚ → ℚ) → ℚ → ℚ`, which we can
+regroup as `(ℚ → ℚ) → (ℚ → ℚ)` because arrows associate to the right.
+Read this as "takes a function on the rationals and returns another such function";
+we call such a transformation an operator. Supplying the squaring function
+leaves a function waiting for a point. Supplying `3` then gives `4² - 3² = 7`.
+-/
+#check forwardDifference 1        -- (ℚ → ℚ) → ℚ → ℚ
+#check forwardDifference 1 (fun x ↦ x ^ 2) -- ℚ → ℚ
+#check forwardDifference 1 (fun x ↦ x ^ 2) 3 -- ℚ
+#eval forwardDifference 1 (fun x ↦ x ^ 2) 3 -- 7
+#eval forwardDifference (1 / 2) (fun x ↦ x ^ 2) 3 -- 13 / 4
 
 /-! ### An operator as an input -/
 
 /-
-To take a second forward difference, we apply the same operator twice.
-Read `((ℚ → ℚ) → (ℚ → ℚ)) → (ℚ → ℚ) → ℚ → ℚ` in three parts:
-take an operator that transforms functions on the rationals,
-then a function on the rationals, then a rational point; return a rational.
-The outer parentheses keep the operator's type together.
+Read `((ℚ → ℚ) → (ℚ → ℚ)) → (ℚ → ℚ) → ℚ → ℚ` in three parts.
+The first input is an operator that transforms functions on the rationals.
+The second is a function on the rationals, and the third is a rational number;
+the result is a rational number. The outer parentheses keep the operator's
+whole type together.
 -/
 def applyOperatorTwice (T : (ℚ → ℚ) → (ℚ → ℚ)) (f : ℚ → ℚ) (x : ℚ) : ℚ :=
   T (T f) x
 
 #check applyOperatorTwice         -- ((ℚ → ℚ) → (ℚ → ℚ)) → (ℚ → ℚ) → ℚ → ℚ
-#check applyOperatorTwice (forwardDifference 1) -- (ℚ → ℚ) → ℚ → ℚ
 
 /-
-Use `forwardDifference 1` as the operator and `fun x ↦ x ^ 2` as the function.
-At `3`, the first differences at `3` and `4` are `7` and `9`, so the second
-difference is `9 - 7 = 2`. The same construction works for other functions too.
+Here `T (T f) x` applies the operator twice to `f`, then evaluates at `x`.
+The type of `forwardDifference 1` matches the first input, so we can supply it
+as the operator. We still need a function and a point. Choose `fun x ↦ x ^ 2`
+and then `3`. This computes a second forward difference: the first differences
+at `3` and `4` are `7` and `9`, so the result is `9 - 7 = 2`.
 -/
+#check applyOperatorTwice (forwardDifference 1) -- (ℚ → ℚ) → ℚ → ℚ
+#check applyOperatorTwice (forwardDifference 1) (fun x ↦ x ^ 2) -- ℚ → ℚ
+#check applyOperatorTwice (forwardDifference 1) (fun x ↦ x ^ 2) 3 -- ℚ
 #eval applyOperatorTwice (forwardDifference 1) (fun x ↦ x ^ 2) 3 -- 2
 #eval applyOperatorTwice (forwardDifference 1) (fun x ↦ x ^ 3) 3 -- 24
 
 /-!
-## 6. Exercises
+## 5. Exercises
 
 For exercises 1–5, use lambda expressions (`fun`); for exercises 11–13, write
 definitions in parameter form. Check each function's type and evaluate it at
@@ -390,6 +402,9 @@ For the prediction exercises, write down the type or value you expect, then copy
 the commands below the comment and run them.
 For exercises 14–20, practise rewriting and matching definitions in parameter
 form and lambda form.
+For exercises 21–25, read type signatures and test your predictions with `#check`.
+Some proposed calls are deliberately invalid; try them one at a time, then
+comment out the rejected calls so your file still compiles.
 -/
 
 /-
@@ -545,4 +560,53 @@ form and lambda form.
 - `def r2 : (ℤ → ℤ) → ℤ → ℤ := fun g x ↦ g x + x`
 - `def r3 : (ℤ → ℤ) → ℤ → ℤ := fun g x ↦ g (g x)`
 - `def r4 (f : ℤ → ℤ) (n : ℤ) : ℤ := f n + n`
+-/
+
+/-
+21. A function has signature `(ℚ → ℚ) → (ℕ → ℚ) → ℕ → ℚ`.
+    Which calls below supply valid inputs, in the correct order?
+    Predict the result type of each valid call, then use `#check` with
+    `sampleAlong` to test your answers.
+
+- `sampleAlong (fun x : ℚ ↦ x ^ 2) (fun n : ℕ ↦ (n : ℚ) / 2) 3`
+- `sampleAlong (fun n : ℕ ↦ (n : ℚ) / 2) (fun x : ℚ ↦ x ^ 2) 3`
+- `sampleAlong squareInt (fun n : ℕ ↦ (n : ℚ) / 2) 3`
+- `sampleAlong (fun x : ℚ ↦ x ^ 2) (fun n : ℕ ↦ (n : ℚ) / 2) (-1 : ℤ)`
+-/
+
+/-
+22. Read the signature `ℚ → (ℚ → ℚ) → ℚ → ℚ` of `forwardDifference`.
+    Which calls below are valid? For each valid call, decide whether the result
+    is a rational number or a function, and write its type. Check with `#check`.
+
+- `forwardDifference (1 / 2)`
+- `forwardDifference (1 / 2) (fun x : ℚ ↦ x ^ 2)`
+- `forwardDifference (1 / 2) (fun x : ℚ ↦ x ^ 2) 3`
+- `forwardDifference (fun x : ℚ ↦ x ^ 2) (1 / 2) 3`
+- `forwardDifference (1 / 2) (fun x : ℚ ↦ x ^ 2) 3 4`
+-/
+
+/-
+23. The signature of `applyOperatorTwice` is
+    `((ℚ → ℚ) → (ℚ → ℚ)) → (ℚ → ℚ) → ℚ → ℚ`.
+    Which calls below supply a suitable operator as the first input?
+    Check your answers with `#check`. For each valid call, predict its value
+    and then verify it with `#eval`.
+
+- `applyOperatorTwice (forwardDifference 1) (fun x : ℚ ↦ x ^ 2) 3`
+- `applyOperatorTwice averageRat (fun x : ℚ ↦ x ^ 2) 3`
+- `applyOperatorTwice (forwardDifference 1 (fun x : ℚ ↦ x ^ 2)) (fun x : ℚ ↦ x ^ 2) 3`
+- `applyOperatorTwice (fun f : ℚ → ℚ ↦ fun x : ℚ ↦ f (x + 1)) (fun x : ℚ ↦ x ^ 2) 3`
+-/
+
+/-
+24. Suppose you know only the signature `(ℚ → ℚ) → (ℕ → ℚ) → ℕ → ℚ`.
+    Which readings below are correct? Use `sampleAlong` and `#check` to test
+    the claimed input types and the types left after partial application.
+
+- "It takes a function from `ℚ` to `ℚ`, a function from `ℕ` to `ℚ`, and a natural
+   number, and returns a rational number."
+- "Its first two inputs are both functions from `ℚ` to `ℚ`."
+- "After supplying only the first input, the result has type `ℕ → ℚ`."
+- "After supplying both function inputs, the result has type `ℕ → ℚ`."
 -/
