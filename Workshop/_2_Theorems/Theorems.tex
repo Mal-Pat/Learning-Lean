@@ -1,0 +1,531 @@
+% Based on Theorems.lean. Compile with: pdflatex Theorems.tex (twice).
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage[a4paper,left=15mm,right=15mm,top=16mm,bottom=16mm,headheight=14pt,headsep=6mm,footskip=9mm]{geometry}
+\usepackage{color,array,fancyhdr,multicol}
+\newcommand{\href}[2]{\leavevmode\pdfstartlink attr{/Border[0 0 0]} user{/Subtype/Link /A<</Type/Action /S/URI /URI(#1)>>}#2\pdfendlink}
+\pdfgentounicode=1
+\newcommand{\leansymbol}[2]{\leavevmode\pdfliteral direct{/Span <</ActualText <FEFF#1>>> BDC}\ensuremath{#2}\pdfliteral direct{EMC}}
+\DeclareUnicodeCharacter{2115}{\leansymbol{2115}{\mathbb{N}}}
+\DeclareUnicodeCharacter{2124}{\leansymbol{2124}{\mathbb{Z}}}
+\DeclareUnicodeCharacter{211A}{\leansymbol{211A}{\mathbb{Q}}}
+\DeclareUnicodeCharacter{2192}{\leansymbol{2192}{\rightarrow}}
+\DeclareUnicodeCharacter{21A6}{\leansymbol{21A6}{\mapsto}}
+\DeclareUnicodeCharacter{2264}{\leansymbol{2264}{\leq}}
+\DeclareUnicodeCharacter{2260}{\leansymbol{2260}{\neq}}
+\DeclareUnicodeCharacter{00B2}{\leansymbol{00B2}{{}^{2}}}
+\DeclareUnicodeCharacter{00B3}{\leansymbol{00B3}{{}^{3}}}
+\DeclareUnicodeCharacter{2265}{\leansymbol{2265}{\geq}}
+\DeclareUnicodeCharacter{2227}{\leansymbol{2227}{\land}}
+\DeclareUnicodeCharacter{2228}{\leansymbol{2228}{\lor}}
+\DeclareUnicodeCharacter{00AC}{\leansymbol{00AC}{\neg}}
+\DeclareUnicodeCharacter{2194}{\leansymbol{2194}{\leftrightarrow}}
+\DeclareUnicodeCharacter{2200}{\leansymbol{2200}{\forall}}
+\DeclareUnicodeCharacter{2203}{\leansymbol{2203}{\exists}}
+\definecolor{ink}{rgb}{0.12,0.17,0.21}
+\definecolor{teal}{rgb}{0.00,0.36,0.38}
+\definecolor{muted}{rgb}{0.38,0.43,0.46}
+\definecolor{codebg}{rgb}{0.91,0.94,0.94}
+\definecolor{rulegray}{rgb}{0.79,0.85,0.85}
+\color{ink}
+\pdfinfo{/Title (Introduction to Lean: Theorems) /Author (Malhar A. Patel) /Subject (Workshop handout for mathematicians) /Keywords (Lean, mathematics, workshop, theorems, proofs, exact, have)}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2em}
+\clubpenalty=10000
+\widowpenalty=10000
+\setlength{\columnsep}{7mm}
+\setlength{\multicolsep}{4pt}
+\setlength{\premulticols}{0pt}
+\linespread{1.02}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\scriptsize\color{muted}INTRODUCTION TO LEAN}
+\fancyhead[R]{\sffamily\scriptsize\color{muted}THEOREMS}
+\fancyfoot[L]{\sffamily\scriptsize\color{muted}Malhar A. Patel}
+\fancyfoot[R]{\sffamily\scriptsize\color{muted}\thepage\ / \pageref{lastpage}}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0pt}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{9pt plus 1pt minus 1pt}{4pt}{\sffamily\large\bfseries\color{teal}\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{7pt plus 1pt}{3pt}{\sffamily\normalsize\bfseries\color{teal}\raggedright}}
+\makeatother
+% Shade inline Lean code, allowing long snippets to wrap at spaces.
+\ExplSyntaxOn
+\seq_new:N \l__lean_inline_words_seq
+\NewDocumentCommand{\inline}{m}
+ {
+  \group_begin:
+  \ttfamily\small\pdfnoligatures\font
+  \setlength{\fboxsep}{0pt}
+  \seq_set_split:Nnn \l__lean_inline_words_seq { ~ } {#1}
+  \seq_map_indexed_inline:Nn \l__lean_inline_words_seq
+   {
+    \int_compare:nNnTF {##1} = {\seq_count:N \l__lean_inline_words_seq}
+     {\colorbox{codebg}{\kern .6pt\strut ##2\kern .6pt}}
+     {\colorbox{codebg}{\kern .6pt\strut ##2\kern .6pt\kern .35em}\penalty0}
+   }
+  \group_end:
+ }
+\ExplSyntaxOff
+\newsavebox{\leancontent}
+\newenvironment{leanbox}{%
+  \par\nopagebreak[3]\vspace{1pt}\begin{lrbox}{\leancontent}%
+  \begin{minipage}{\dimexpr\linewidth-8pt\relax}%
+  \ttfamily\fontsize{8.5}{10.2}\selectfont\pdfnoligatures\font\setlength{\parskip}{0pt}\raggedright
+}{%
+  \end{minipage}\end{lrbox}%
+  \begingroup\setlength{\fboxsep}{4pt}\colorbox{codebg}{\usebox{\leancontent}}\endgroup\par\vspace{1pt}
+}
+\newenvironment{example}{\par\nopagebreak[4]\addvspace{1pt}\noindent\ignorespaces}{\par\addvspace{1pt}}
+\newenvironment{exercisegroup}{\par\addvspace{2pt}\noindent\begin{minipage}{\linewidth}\setlength{\parskip}{2pt}\raggedright\ignorespaces}{\end{minipage}\par\addvspace{2pt}}
+\newcommand{\exercise}[1]{\par\addvspace{2pt}\noindent{\sffamily\bfseries\color{teal}Exercise #1.}\enspace\ignorespaces}
+
+\begin{document}
+{\sffamily\fontsize{20}{24}\selectfont\bfseries Introduction to Lean: Theorems\par}
+{\sffamily\normalsize Malhar A. Patel\par}
+\vspace{1pt}
+{\color{teal}\rule{\linewidth}{1.1pt}}\par
+\begin{multicols}{2}
+\raggedcolumns
+% Lean source SHA-256: e11652b2d21160f20b85bfcdbe120a1454491009ccefbf4e27e463a800629385
+Work through the examples and exercises in order. Each group ends with a short explanation of the ideas you've used. Our proof tactics are \inline{exact} and \inline{have}; check the Infoview as you move through a proof.
+
+\vspace{2pt}\begingroup\renewcommand{\arraystretch}{1.14}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{0.15\linewidth}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.55\linewidth}@{}}
+\hline\textsf{\textbf{Symbol}} & \textsf{\textbf{Input}} & \textsf{\textbf{Meaning}} \\ \hline
+ℕ & \inline{\textbackslash{}N} & Natural numbers \\
+≠ & \inline{\textbackslash{}ne} & Not equal to \\
+≤ & \inline{\textbackslash{}le} & Less than or equal to \\
+→ & \inline{\textbackslash{}to} & Implication \\
+∀ & \inline{\textbackslash{}forall} & For all \\
+\hline\end{tabular}\endgroup\par\vspace{2pt}
+Type a shortcut, then press Tab or Space. Write your solutions below the questions.
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries import} Mathlib.Data.Nat.Basic\par
+\end{leanbox}
+\section{Reuse a proof}
+\pdfdest name {lesson-1} xyz
+\pdfoutline goto name {lesson-1} {Reuse a proof}
+\begin{example}
+Mathlib already has a proof that \inline{0 \textless{} 1}, named \inline{Nat.zero\_lt\_one}. Use it to give this fact a name of our own.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} oneIsPositive : 0 \textless{} 1 := {\color{teal}\bfseries by}\par
+\hangindent=1em\hangafter=1\strut \hspace*{1.0em}{\color{teal}\bfseries exact} Nat.zero\_lt\_one\par
+\vspace{3pt}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} oneIsPositive       \par
+\end{leanbox}
+\begin{example}
+A \textbf{theorem declaration} names a proof. Its basic syntax is:
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} \textless{}name\textgreater{} : \textless{}statement\textgreater{} := \textless{}proof\textgreater{}\par
+\end{leanbox}
+In the examples above, we write the proof as a tactic block:
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} \textless{}name\textgreater{} : \textless{}statement\textgreater{} := {\color{teal}\bfseries by}\par
+\hangindent=1em\hangafter=1\strut \hspace*{1.0em}{\color{teal}\bfseries exact} \textless{}existing proof\textgreater{}\par
+\end{leanbox}
+The statement follows \inline{:}, and the proof follows \inline{:=}. The keyword \inline{by} starts a tactic proof. The tactic \textbf{\inline{exact}} finishes the goal using a proof of the required statement. Put your cursor after \inline{by}, then after \inline{exact}, to see the goal disappear.
+
+\end{example}
+\begin{example}
+The keyword \textbf{\inline{sorry}} is a temporary placeholder for any proof. For example:
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} unfinished : 0 \textless{} 1 := {\color{teal}\bfseries by} {\color{teal}\bfseries sorry}\par
+\end{leanbox}
+Lean accepts it with a warning, but the statement remains \textbf{unproved}. Replace \inline{sorry} with a complete proof when you're ready.
+
+\end{example}
+\begin{exercisegroup}
+\exercise{1}
+Write a theorem named \inline{zeroNeOne} with statement \inline{0 ≠ 1}. Follow the example, using \inline{Nat.zero\_ne\_one} after \inline{exact}. Check the type of your theorem.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{2}
+Write another theorem proving \inline{0 \textless{} 1}, this time using \inline{oneIsPositive} after \inline{exact}. Check that its type is the same as \inline{oneIsPositive}'s.
+
+\end{exercisegroup}
+\section{Supply numbers}
+\pdfdest name {lesson-2} xyz
+\pdfoutline goto name {lesson-2} {Supply numbers}
+\begin{example}
+The library theorem \inline{Nat.add\_comm} says that addition commutes. Try choosing the numbers in its statement.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} Nat.add\_comm        \par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} Nat.add\_comm 3      \par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} Nat.add\_comm 3 8    \par
+\vspace{3pt}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} twoAddFiveComm : 2 + 5 = 5 + 2 := {\color{teal}\bfseries by}\par
+\hangindent=1em\hangafter=1\strut \hspace*{1.0em}{\color{teal}\bfseries exact} Nat.add\_comm 2 5\par
+\end{leanbox}
+\begin{example}
+The library theorem \inline{Nat.add\_zero} says that \inline{n + 0 = n} for any natural number \inline{n}. This time, we supply just one number.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} Nat.add\_zero        \par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} Nat.add\_zero 7      \par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} Nat.add\_zero 12     \par
+\vspace{3pt}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} sevenAddZero : 7 + 0 = 7 := {\color{teal}\bfseries by}\par
+\hangindent=1em\hangafter=1\strut \hspace*{1.0em}{\color{teal}\bfseries exact} Nat.add\_zero 7\par
+\end{leanbox}
+\begin{example}
+Supplying numbers \textbf{specialises} a universal theorem. After \inline{Nat.add\_comm 2}, one number is still needed; after \inline{Nat.add\_comm 2 9}, we have a proof of a particular equality. This is function application, just as in Basics. Lean also recognises \inline{7.succ} as \inline{8}, so the proof in exercise \inline{5} fits its goal.
+
+\end{example}
+\begin{exercisegroup}
+\exercise{3}
+Prove \inline{7 + 3 + 5 = 7 + (3 + 5)} using \inline{Nat.add\_assoc}. Its signature is \inline{Nat.add\_assoc (n m k : ℕ) : n + m + k = n + (m + k)}.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{4}
+Predict the types of \inline{Nat.add\_comm 2} and \inline{Nat.add\_comm 2 9}, then check them. Use the second expression to prove \inline{2 + 9 = 9 + 2}.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{5}
+Check \inline{Nat.lt\_succ\_self}, then use it to prove \inline{7 \textless{} 8}. Its statement is \inline{∀ n : ℕ, n \textless{} n.succ}, where \inline{n.succ} is \inline{n + 1}.
+
+\end{exercisegroup}
+\section{Supply proofs}
+\pdfdest name {lesson-3} xyz
+\pdfoutline goto name {lesson-3} {Supply proofs}
+\begin{example}
+The library theorem \inline{Nat.lt\_succ\_self} says that each natural number is less than its successor. Supply a number to get a particular strict inequality.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} Nat.lt\_succ\_self    \par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} Nat.lt\_succ\_self 3  \par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} Nat.lt\_succ\_self 5  \par
+\vspace{3pt}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} threeLtFour : 3 \textless{} 4 := {\color{teal}\bfseries by}\par
+\hangindent=1em\hangafter=1\strut \hspace*{1.0em}{\color{teal}\bfseries exact} Nat.lt\_succ\_self 3\par
+\end{leanbox}
+\begin{example}
+The library theorem \inline{Nat.le\_of\_lt} says that if \inline{n \textless{} m}, then \inline{n ≤ m}. Supply a proof of the strict inequality to obtain a proof of the non-strict one.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} Nat.le\_of\_lt        \par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} Nat.le\_of\_lt threeLtFour \par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} Nat.le\_of\_lt (Nat.lt\_succ\_self 5) \par
+\vspace{3pt}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} threeLeFour : 3 ≤ 4 := {\color{teal}\bfseries by}\par
+\hangindent=1em\hangafter=1\strut \hspace*{1.0em}{\color{teal}\bfseries exact} Nat.le\_of\_lt threeLtFour\par
+\vspace{3pt}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} threeLeFourDirect : 3 ≤ 4 := {\color{teal}\bfseries by}\par
+\hangindent=1em\hangafter=1\strut \hspace*{1.0em}{\color{teal}\bfseries exact} Nat.le\_of\_lt (Nat.lt\_succ\_self 3)\par
+\end{leanbox}
+\begin{example}
+An \textbf{implication} takes a proof of its premise and gives a proof of its conclusion. Here \inline{threeLtFour} (or \inline{Nat.lt\_succ\_self 3}) supplies the proof of \inline{3 \textless{} 4}.
+
+\end{example}
+\begin{example}
+The braces in \inline{\{n m : ℕ\}} mark \textbf{implicit arguments} of \inline{Nat.le\_of\_lt}. Its first explicit input is a proof of \inline{n \textless{} m}. Since \inline{Nat.lt\_succ\_self 3} proves \inline{3 \textless{} 4}, Lean infers \inline{n := 3} and \inline{m := 4} from that proof.
+
+We can also choose these values using \textbf{named arguments} in parentheses: \inline{Nat.le\_of\_lt (n := 3) (m := 4) threeLtFour}. The names come from the signature. We can specify just one and let Lean infer the other. In signatures, parentheses mark explicit inputs, as in \inline{Nat.add\_comm (n m : ℕ)}.
+
+\end{example}
+\begin{exercisegroup}
+\exercise{6}
+Prove \inline{7 ≤ 8} using \inline{Nat.le\_of\_lt} and \inline{Nat.lt\_succ\_self 7}. Put parentheses around the expression you supply as the proof input.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{7}
+Which applications are valid? Predict their types, then check separately.
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut Nat.le\_of\_lt threeLtFour\par
+\hangindent=1em\hangafter=1\strut Nat.le\_of\_lt (3 \textless{} 4)\par
+\hangindent=1em\hangafter=1\strut Nat.le\_of\_lt 3\par
+\end{leanbox}
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{8}
+Try choosing the numbers by name. Which commands work, and what types do they report? For any rejected command, change just one number to fix it.
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} Nat.le\_of\_lt (n := 3) (m := 4)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} Nat.le\_of\_lt (m := 4) threeLtFour\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} Nat.le\_of\_lt (n := 4) threeLtFour\par
+\end{leanbox}
+\end{exercisegroup}
+\section{Keep intermediate facts with \inline{have}}
+\pdfdest name {lesson-4} xyz
+\pdfoutline goto name {lesson-4} {Keep intermediate facts with have}
+\begin{example}
+Here the strict inequality is a local step in the proof.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} fourLeFive : 4 ≤ 5 := {\color{teal}\bfseries by}\par
+\hangindent=1em\hangafter=1\strut \hspace*{1.0em}{\color{teal}\bfseries have} h : 4 \textless{} 5 := {\color{teal}\bfseries by}\par
+\hangindent=1em\hangafter=1\strut \hspace*{2.0em}{\color{teal}\bfseries exact} Nat.lt\_succ\_self 4\par
+\hangindent=1em\hangafter=1\strut \hspace*{1.0em}{\color{teal}\bfseries exact} Nat.le\_of\_lt h\par
+\end{leanbox}
+\begin{example}
+Think of \inline{have} as a \textbf{mini-theorem inside the theorem}. Put your cursor after its \inline{by}: the Infoview goal changes from \inline{4 ≤ 5} to \inline{4 \textless{} 5}. After the indented \inline{exact}, we return to the main goal \inline{4 ≤ 5}, with the local proof \inline{h : 4 \textless{} 5} available to use.
+
+\end{example}
+\begin{exercisegroup}
+\exercise{9}
+Prove \inline{10 ≤ 11} with the same two-step pattern. Use \inline{have} to name a proof of \inline{10 \textless{} 11}, then use that local proof to finish.
+
+\end{exercisegroup}
+\begin{example}
+We can also combine two facts. Transitivity needs a proof of each premise.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} Nat.le\_trans        \par
+\vspace{3pt}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} threeLeFive : 3 ≤ 5 := {\color{teal}\bfseries by}\par
+\hangindent=1em\hangafter=1\strut \hspace*{1.0em}{\color{teal}\bfseries have} h34 : 3 ≤ 4 := {\color{teal}\bfseries by}\par
+\hangindent=1em\hangafter=1\strut \hspace*{2.0em}{\color{teal}\bfseries exact} threeLeFour\par
+\hangindent=1em\hangafter=1\strut \hspace*{1.0em}{\color{teal}\bfseries have} h45 : 4 ≤ 5 := {\color{teal}\bfseries by}\par
+\hangindent=1em\hangafter=1\strut \hspace*{2.0em}{\color{teal}\bfseries exact} fourLeFive\par
+\hangindent=1em\hangafter=1\strut \hspace*{1.0em}{\color{teal}\bfseries exact} Nat.le\_trans h34 h45\par
+\end{leanbox}
+\begin{example}
+Write each intermediate fact with its own tactic proof:
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries have} h : P := {\color{teal}\bfseries by}\par
+\hangindent=1em\hangafter=1\strut \hspace*{1.0em}{\color{teal}\bfseries exact} \textless{}proof\textgreater{}\par
+\end{leanbox}
+Each local name is available in the rest of the main proof. Inspect the context before the final \inline{exact} to see both intermediate facts. Use this form for the \inline{have} statements in the exercises too.
+
+\end{example}
+\begin{exercisegroup}
+\exercise{10}
+Prove \inline{3 ≤ 6} using two intermediate facts: \inline{3 ≤ 4} and \inline{4 ≤ 6}. Get the first from \inline{threeLeFour}, and the second from \inline{Nat.le\_add\_right 4 2}. Its signature is \inline{Nat.le\_add\_right (n k : ℕ) : n ≤ n + k}.
+
+\end{exercisegroup}
+\section{Replace numbers with variables}
+\pdfdest name {lesson-5} xyz
+\pdfoutline goto name {lesson-5} {Replace numbers with variables}
+\begin{example}
+The same proof pattern can work for an arbitrary natural number.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} addZero (n : ℕ) : n + 0 = n := {\color{teal}\bfseries by}\par
+\hangindent=1em\hangafter=1\strut \hspace*{1.0em}{\color{teal}\bfseries exact} Nat.add\_zero n\par
+\end{leanbox}
+\begin{example}
+For all natural numbers \inline{a}, \inline{b}, and \inline{k}, if \inline{a ≤ b}, then \inline{a + k ≤ b + k}. Use the given inequality in place of a fixed proof such as \inline{threeLeFour}.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} Nat.add\_le\_add\_right \par
+\vspace{3pt}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} addLeAddRight (a b k : ℕ) (hab : a ≤ b) : a + k ≤ b + k := {\color{teal}\bfseries by}\par
+\hangindent=1em\hangafter=1\strut \hspace*{1.0em}{\color{teal}\bfseries exact} Nat.add\_le\_add\_right hab k\par
+\end{leanbox}
+\begin{example}
+A \textbf{number parameter} such as \inline{(n : ℕ)} represents an arbitrary input: the theorem holds \emph{for all} such numbers. A \textbf{hypothesis parameter} such as \inline{(hab : a ≤ b)} is a given proof: the conclusion holds \emph{if} the premise holds. Inside the proof, both kinds of parameters are available by name.
+
+If you're thinking that a number parameter should be equivalent to \emph{for all} (\inline{∀}), and a hypothesis parameter to an implication (\inline{→}) with the hypothesis as its premise and the goal as its conclusion, you're absolutely correct. We'll explore these equivalences in the next section.
+
+\end{example}
+\begin{exercisegroup}
+\exercise{11}
+Prove \inline{n ≤ n + 1} for an arbitrary input \inline{n : ℕ}. Use \inline{have} with \inline{Nat.lt\_succ\_self n}, then finish with \inline{Nat.le\_of\_lt}.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{12}
+With inputs \inline{a b c : ℕ}, \inline{hab : a \textless{} b}, and \inline{hbc : b \textless{} c}, prove \inline{a ≤ c}. First obtain the two non-strict inequalities with \inline{have}, then use transitivity. Use \inline{Nat.le\_of\_lt} and \inline{Nat.le\_trans}.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{13}
+With inputs \inline{a b k : ℕ} and \inline{hab : a ≤ b}, prove \inline{a ≤ b + k}. Use \inline{Nat.le\_add\_right} for an intermediate fact, then \inline{Nat.le\_trans}.
+
+\end{exercisegroup}
+\section{Write the same statement in different forms}
+\pdfdest name {lesson-6} xyz
+\pdfoutline goto name {lesson-6} {Write the same statement in different forms}
+\begin{example}
+Compare this declaration below with \inline{addLeAddRight}. They have the same type and take the same inputs.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} addLeAddRightForAll : ∀ a b k : ℕ, a ≤ b → a + k ≤ b + k := {\color{teal}\bfseries by}\par
+\hangindent=1em\hangafter=1\strut \hspace*{1.0em}{\color{teal}\bfseries exact} addLeAddRight\par
+\vspace{3pt}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (addLeAddRight)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (addLeAddRightForAll)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} addLeAddRightForAll 3 4 2  \par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} addLeAddRightForAll 3 4 2 threeLeFour \par
+\end{leanbox}
+\begin{example}
+These are two equivalent ways to arrange a universal (\inline{∀}) declaration:
+
+\begin{list}{\textcolor{teal}{\textbullet}}{\setlength{\leftmargin}{1em}\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}\setlength{\topsep}{2pt}}
+\item \textbf{Quantified form:} \inline{∀ n : ℕ, ...} after the colon.
+\item \textbf{Parameter form:} \inline{(n : ℕ)} before the colon.
+\end{list}
+These are two equivalent ways to arrange an implication (\inline{→}) declaration:
+
+\begin{list}{\textcolor{teal}{\textbullet}}{\setlength{\leftmargin}{1em}\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}\setlength{\topsep}{2pt}}
+\item \textbf{Arrow form:} \inline{P → Q} after the colon.
+\item \textbf{Hypothesis parameter form:} \inline{(h : P)} before the colon, with conclusion \inline{Q}.
+\end{list}
+Keep the input order when converting. \textbf{Practical tip:} \inline{\#check (theoremName)} displays the full type after the colon; without parentheses, Lean displays the parameters beside the name. This display choice works for either form.
+
+\end{example}
+\begin{exercisegroup}
+\exercise{14}
+Write two theorems that state "for all natural numbers \inline{a} and \inline{b}, \inline{a * b = b * a}" in two different ways: with the variables before the colon, and with \inline{∀} after the colon. Leave the proofs as \inline{sorry}. Compare their types, then predict and check the types after supplying just \inline{6}, and after supplying \inline{6} and \inline{9}.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{15}
+Write two theorems that state "for all natural numbers \inline{n}, if \inline{0 \textless{} n}, then \inline{1 ≤ n}" in three ways: with all inputs after the colon; with \inline{n} before the colon and an arrow after it; and with both \inline{n} and a hypothesis parameter before the colon. Leave the proofs as \inline{sorry}. Compare their full types, and then their types after supplying \inline{5}.
+
+\end{exercisegroup}
+\section{Statements, types, and proofs}
+\pdfdest name {lesson-7} xyz
+\pdfoutline goto name {lesson-7} {Statements, types, and proofs}
+\begin{example}
+Compare a statement with a proof you've already used.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (3 \textless{} 4)             \par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} threeLtFour         \par
+\end{leanbox}
+\begin{exercisegroup}
+\exercise{16}
+Which expressions below have type \inline{3 ≤ 4}? Check your choices using \inline{\#check (\textless{}expression\textgreater{} : 3 ≤ 4)}. Try rejected choices separately too.
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut (3 ≤ 4)\par
+\hangindent=1em\hangafter=1\strut threeLeFour\par
+\hangindent=1em\hangafter=1\strut Nat.le\_of\_lt threeLtFour\par
+\hangindent=1em\hangafter=1\strut 4\par
+\end{leanbox}
+\end{exercisegroup}
+\begin{example}
+This is \textbf{propositions as types}: a proposition is a type, and a proof is a term of that type. Here \inline{threeLtFour} is a term of type \inline{3 \textless{} 4}. Just as \inline{(n : ℕ)} asks for a number, \inline{(hab : a ≤ b)} asks for a proof of the inequality.
+
+\end{example}
+\section{Mixed practice}
+\pdfdest name {lesson-8} xyz
+\pdfoutline goto name {lesson-8} {Mixed practice}
+\begin{example}
+For exercises \inline{17}–\inline{22}, group the declarations that are \textbf{equivalent forms}. When writing the theorems in Lean, add \inline{:= by sorry} to each header, after which you can \inline{\#check} the theorem name to view the type and provide inputs.
+
+For exercises \inline{23}–\inline{28}, write complete proofs using \inline{have} and \inline{exact}. Inspect the theorems provided using \inline{\#check} to view their signature.
+
+\end{example}
+\begin{exercisegroup}
+\exercise{17}
+Which declarations express the same universal statement?
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} commA : ∀ a b : ℕ, a + b = b + a\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} commB (x y : ℕ) : x + y = y + x\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} commC (a : ℕ) : a + 3 = 3 + a\par
+\end{leanbox}
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{18}
+Compare the premise and conclusion in each declaration. Which declarations are equivalent forms?
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} orderA (a b : ℕ) : a \textless{} b → a ≤ b\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} orderB (a b : ℕ) (h : a ≤ b) : a \textless{} b\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} orderC (a b : ℕ) (h : a \textless{} b) : a ≤ b\par
+\end{leanbox}
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{19}
+Do these declarations all have the same full type? Predict the type left after supplying \inline{3} and \inline{4} to each, then check your predictions.
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} addA : ∀ a b k : ℕ, a ≤ b → a + k ≤ b + k\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} addB (a b k : ℕ) (h : a ≤ b) : a + k ≤ b + k\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} addC (a b : ℕ) : ∀ k : ℕ, a ≤ b → a + k ≤ b + k\par
+\end{leanbox}
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{20}
+Which declarations have the same full type? Predict the type left after supplying \inline{3}, \inline{4}, and \inline{5} to each, then check your predictions.
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} chainA : ∀ a b c : ℕ, a ≤ b → b ≤ c → a ≤ c\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} chainB (a b c : ℕ) (hbc : b ≤ c) (hab : a ≤ b) : a ≤ c\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} chainC (a b c : ℕ) (hab : a ≤ b) : b ≤ c → a ≤ c\par
+\end{leanbox}
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{21}
+Which declarations are equivalent forms?
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} boundA : ∀ n : ℕ, ∃ m : ℕ, n ≤ m\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} boundB : ∃ m : ℕ, ∀ n : ℕ, n ≤ m\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} boundC (n : ℕ) : ∃ m : ℕ, n ≤ m\par
+\end{leanbox}
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{22}
+Which declarations are equivalent forms? After supplying the number inputs, count the proof inputs still needed and state their types.
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} productA (a b k : ℕ) (hab : a ≤ b) (hk : 0 \textless{} k) : k * a ≤ k * b\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} productB : ∀ x y z : ℕ, x ≤ y → z * x ≤ z * y\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries theorem} productC (a b k : ℕ) (hab : a ≤ b) : k * a ≤ k * b\par
+\end{leanbox}
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{23}
+Prove "for all natural numbers \inline{a}, \inline{b}, and \inline{c}, \inline{a + b + c = a + (b + c)}" in both quantified form and parameter form. Use \inline{Nat.add\_assoc} (\inline{\#check} it to view its signature). Predict and check both types after supplying \inline{2} and \inline{3}, then after also supplying \inline{4}.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{24}
+With natural numbers \inline{a}, \inline{b}, \inline{c}, and \inline{d}, and hypotheses \inline{hab : a ≤ b}, \inline{hbc : b ≤ c}, and \inline{hcd : c ≤ d}, prove \inline{a ≤ d}. Use \inline{Nat.le\_trans} twice, recording an intermediate fact with \inline{have}.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{25}
+With inputs \inline{a b k : ℕ} and \inline{hab : a \textless{} b}, prove \inline{a + k ≤ b + k}. Use \inline{Nat.le\_of\_lt} and \inline{Nat.add\_le\_add\_right}.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{26}
+With inputs \inline{a b c k : ℕ} and hypotheses \inline{hab : a ≤ b} and \inline{hbc : b ≤ c}, prove \inline{k + a ≤ k + c}. Use \inline{Nat.le\_trans} and \inline{Nat.add\_le\_add\_left}.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{27}
+With inputs \inline{a b k : ℕ} and \inline{hab : a \textless{} b}, prove \inline{k * a ≤ k * b}. Use \inline{Nat.le\_of\_lt} and \inline{Nat.mul\_le\_mul\_left}. Notice the order of \inline{Nat.mul\_le\_mul\_left}'s explicit inputs.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{28}
+Prove "for all natural numbers \inline{a}, \inline{b}, \inline{c}, and \inline{k}, if \inline{a ≤ b} and \inline{b ≤ c}, then \inline{a + k ≤ c + k}". Give one declaration with all inputs before the colon, and another with all inputs after it. Use \inline{Nat.le\_trans} and \inline{Nat.add\_le\_add\_right}. Predict and check the type after supplying \inline{3}, \inline{4}, \inline{5}, \inline{2}, and \inline{threeLeFour}, then supply \inline{fourLeFive} to obtain the conclusion.
+
+\end{exercisegroup}
+\label{lastpage}
+\end{multicols}
+\end{document}
