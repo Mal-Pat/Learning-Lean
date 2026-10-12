@@ -1,0 +1,611 @@
+% Based on Propositions.lean. Compile with: pdflatex Propositions.tex (twice).
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage[a4paper,left=20mm,right=20mm,top=18mm,bottom=18mm,headheight=14pt,headsep=6mm,footskip=9mm]{geometry}
+\usepackage{color,array,fancyhdr,multicol}
+\newcommand{\href}[2]{\leavevmode\pdfstartlink attr{/Border[0 0 0]} user{/Subtype/Link /A<</Type/Action /S/URI /URI(#1)>>}#2\pdfendlink}
+\pdfgentounicode=1
+\newcommand{\leansymbol}[2]{\leavevmode\pdfliteral direct{/Span <</ActualText <FEFF#1>>> BDC}\ensuremath{#2}\pdfliteral direct{EMC}}
+\DeclareUnicodeCharacter{2115}{\leansymbol{2115}{\mathbb{N}}}
+\DeclareUnicodeCharacter{2124}{\leansymbol{2124}{\mathbb{Z}}}
+\DeclareUnicodeCharacter{211A}{\leansymbol{211A}{\mathbb{Q}}}
+\DeclareUnicodeCharacter{2192}{\leansymbol{2192}{\rightarrow}}
+\DeclareUnicodeCharacter{21A6}{\leansymbol{21A6}{\mapsto}}
+\DeclareUnicodeCharacter{2264}{\leansymbol{2264}{\leq}}
+\DeclareUnicodeCharacter{2260}{\leansymbol{2260}{\neq}}
+\DeclareUnicodeCharacter{00B2}{\leansymbol{00B2}{{}^{2}}}
+\DeclareUnicodeCharacter{00B3}{\leansymbol{00B3}{{}^{3}}}
+\DeclareUnicodeCharacter{2265}{\leansymbol{2265}{\geq}}
+\DeclareUnicodeCharacter{2227}{\leansymbol{2227}{\land}}
+\DeclareUnicodeCharacter{2228}{\leansymbol{2228}{\lor}}
+\DeclareUnicodeCharacter{00AC}{\leansymbol{00AC}{\neg}}
+\DeclareUnicodeCharacter{2194}{\leansymbol{2194}{\leftrightarrow}}
+\DeclareUnicodeCharacter{2200}{\leansymbol{2200}{\forall}}
+\DeclareUnicodeCharacter{2203}{\leansymbol{2203}{\exists}}
+\definecolor{ink}{rgb}{0.12,0.17,0.21}
+\definecolor{teal}{rgb}{0.00,0.36,0.38}
+\definecolor{muted}{rgb}{0.38,0.43,0.46}
+\definecolor{codebg}{rgb}{0.91,0.94,0.94}
+\definecolor{rulegray}{rgb}{0.79,0.85,0.85}
+\color{ink}
+\pdfinfo{/Title (Introduction to Lean: Propositions) /Author (Malhar A. Patel) /Subject (Workshop handout for mathematicians) /Keywords (Lean, mathematics, workshop, propositions, logic, quantifiers, predicates)}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2em}
+\clubpenalty=10000
+\widowpenalty=10000
+\setlength{\columnsep}{7mm}
+\setlength{\multicolsep}{4pt}
+\setlength{\premulticols}{0pt}
+\linespread{1.02}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\scriptsize\color{muted}INTRODUCTION TO LEAN}
+\fancyhead[R]{\sffamily\scriptsize\color{muted}PROPOSITIONS}
+\fancyfoot[L]{\sffamily\scriptsize\color{muted}Malhar A. Patel}
+\fancyfoot[R]{\sffamily\scriptsize\color{muted}\thepage\ / \pageref{lastpage}}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0pt}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{9pt plus 1pt minus 1pt}{4pt}{\sffamily\large\bfseries\color{teal}\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{7pt plus 1pt}{3pt}{\sffamily\normalsize\bfseries\color{teal}}}
+\makeatother
+% Shade inline Lean code, allowing long snippets to wrap at spaces.
+\ExplSyntaxOn
+\seq_new:N \l__lean_inline_words_seq
+\NewDocumentCommand{\inline}{m}
+ {
+  \group_begin:
+  \ttfamily\small\pdfnoligatures\font
+  \setlength{\fboxsep}{0pt}
+  \seq_set_split:Nnn \l__lean_inline_words_seq { ~ } {#1}
+  \seq_map_indexed_inline:Nn \l__lean_inline_words_seq
+   {
+    \int_compare:nNnTF {##1} = {\seq_count:N \l__lean_inline_words_seq}
+     {\colorbox{codebg}{\kern .6pt\strut ##2\kern .6pt}}
+     {\colorbox{codebg}{\kern .6pt\strut ##2\kern .6pt\kern .35em}\penalty0}
+   }
+  \group_end:
+ }
+\ExplSyntaxOff
+\newsavebox{\leancontent}
+\newenvironment{leanbox}{%
+  \par\nopagebreak[3]\vspace{1pt}\begin{lrbox}{\leancontent}%
+  \begin{minipage}{\dimexpr\linewidth-8pt\relax}%
+  \ttfamily\fontsize{8.5}{10.5}\selectfont\pdfnoligatures\font\setlength{\parskip}{0pt}\raggedright
+}{%
+  \end{minipage}\end{lrbox}%
+  \begingroup\setlength{\fboxsep}{4pt}\colorbox{codebg}{\usebox{\leancontent}}\endgroup\par\vspace{1pt}
+}
+\newenvironment{example}{\par\addvspace{1pt}\noindent\ignorespaces}{\par\addvspace{1pt}}
+\newenvironment{exercisegroup}{\par\addvspace{2pt}\noindent\raggedright\ignorespaces}{\par\addvspace{2pt}}
+\newcommand{\exercise}[1]{\par\addvspace{2pt}\noindent{\sffamily\bfseries\color{teal}Exercise #1.}\enspace\ignorespaces}
+\begin{document}
+{\sffamily\fontsize{20}{24}\selectfont\bfseries Introduction to Lean: Propositions\par}
+{\sffamily\normalsize Malhar A. Patel\par}
+\vspace{1pt}
+{\color{teal}\rule{\linewidth}{1.1pt}}\par
+\begin{multicols}{2}
+\raggedcolumns
+% Lean source SHA-256: 1949c53bb6020f4a3744fceed080b82f6336a0bc8d888ab9f18fd6a0d12aad8c
+We'll \textbf{translate mathematical sentences} into Lean and give statements reusable names with \inline{def}. We will study proofs in the next lesson.
+
+\vspace{3pt}\begingroup\renewcommand{\arraystretch}{1.18}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{0.18\linewidth}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.52\linewidth}@{}}
+\hline\textsf{\textbf{Symbol}} & \textsf{\textbf{Input}} & \textsf{\textbf{Meaning}} \\ \hline
+ℕ & \inline{\textbackslash{}N} & Natural numbers \\
+ℤ & \inline{\textbackslash{}Z} & Integers \\
+ℚ & \inline{\textbackslash{}Q} & Rational numbers \\
+≤ & \inline{\textbackslash{}le} & Less than or equal to \\
+≥ & \inline{\textbackslash{}ge} & Greater than or equal to \\
+≠ & \inline{\textbackslash{}ne} & Not equal to \\
+∧ & \inline{\textbackslash{}and} & And \\
+∨ & \inline{\textbackslash{}or} & Or (including both) \\
+¬ & \inline{\textbackslash{}not} & Not \\
+→ & \inline{\textbackslash{}to} & Implies \\
+↔ & \inline{\textbackslash{}iff} & If and only if \\
+∀ & \inline{\textbackslash{}forall} & For all \\
+∃ & \inline{\textbackslash{}exists} & There exists \\
+\hline\end{tabular}\endgroup\par\vspace{2pt}
+Type a shortcut, then press Tab or Space. As in Basics, put your cursor on a \inline{\#check} command to see its output in the Infoview.
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries import} Mathlib.Data.Rat.Defs\par
+\end{leanbox}
+\section{Mathematical statements and \inline{Prop}}
+\pdfdest name {lesson-1} xyz
+\pdfoutline goto name {lesson-1} {Mathematical statements and Prop}
+\begin{example}
+A \textbf{proposition} is a statement that can be true or false. In Lean, propositions have type \inline{Prop}. Both statements below are propositions, even though the second is false. \inline{\#check} checks their \textbf{types}; it does not establish their \emph{truth}.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} ((2 : ℕ) < 3)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} ((5 : ℕ) < 2)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} Prop\par
+\end{leanbox}
+\begin{example}
+Lean also has the propositions \inline{True} and \inline{False}, meaning a statement that always holds and one that never holds. Both still have type \inline{Prop}.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} True\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} False\par
+\end{leanbox}
+\subsection*{From expressions to comparisons}
+\begin{example}
+The \textbf{expression} \inline{2 + 3} gives a number. The \textbf{statement} \inline{2 + 3 = 5} says something about that number. Adding the equality changes the type from \inline{ℤ} to \inline{Prop}.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} ((2 : ℤ) + 3)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} ((2 : ℤ) + 3 = 5)\par
+\end{leanbox}
+\begin{example}
+"The square of -3 is not -9."
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} ((-3 : ℤ) \textasciicircum{} 2 ≠ -9)\par
+\end{leanbox}
+\begin{example}
+"Three quarters is less than one." Use \inline{ℚ} so that the fraction is exact. The \textbf{number system} is part of the statement: division in \inline{ℕ} means something different from division in \inline{ℚ}.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} ((3 / 4 : ℚ) < 1)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} ((7 / 2 : ℕ) = 3)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} ((7 / 2 : ℚ) = 3)\par
+\end{leanbox}
+\begin{example}
+For a statement depending on an integer \inline{n}, we can write a function whose output is a proposition. Each input gives a statement about that integer. We'll give such functions names in section 5.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} ({\color{teal}\bfseries fun} n : ℤ ↦ n + 1 = 3)\par
+\end{leanbox}
+\section{Combining statements}
+\pdfdest name {lesson-2} xyz
+\pdfoutline goto name {lesson-2} {Combining statements}
+\begin{example}
+In the patterns below, \inline{P} and \inline{Q} stand for propositions. The \textbf{connectives} join statements, so their inputs must themselves be propositions. For instance, use \inline{2 < 3 ∧ 3 < 5}, rather than joining bare numbers. The numbers in this section use Lean's default type \inline{ℕ}.
+
+\end{example}
+\subsection*{And: \inline{P ∧ Q}}
+\begin{example}
+"Two is less than three, \emph{and} three is less than five." The \textbf{conjunction} \inline{P ∧ Q} says that \emph{both} statements hold.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (2 < 3 ∧ 3 < 5)\par
+\end{leanbox}
+\subsection*{Or: \inline{P ∨ Q}}
+\begin{example}
+"Two is less than three \emph{or} less than five." Lean's \inline{∨} includes the possibility that \emph{both} statements hold, as they do here. It does not mean "\emph{exactly one}".
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (2 < 3 ∨ 2 < 5)\par
+\end{leanbox}
+\subsection*{Not: \inline{¬ P}}
+\begin{example}
+"\emph{It is not the case that} five is less than two." Put parentheses around the statement being negated so its \textbf{scope} is clear.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (¬ (5 < 2))\par
+\end{leanbox}
+\begin{example}
+"Two is neither three nor four." Here the negation applies to the \textbf{whole disjunction}, not just its first part.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (¬ (2 = 3 ∨ 2 = 4))\par
+\end{leanbox}
+\subsection*{If ... then: \inline{P → Q}}
+\begin{example}
+"\emph{If} three is less than five, \emph{then} three is at most five." With propositions on both sides, the arrow \inline{→} means \textbf{implication}. An implication \emph{does not assert} that its hypothesis \inline{P} holds.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (3 < 5 → 3 ≤ 5)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (5 < 3 → 5 ≤ 3)\par
+\end{leanbox}
+\begin{example}
+"P \emph{only if} Q" means \inline{P → Q}: \inline{Q} is a \textbf{necessary condition} for \inline{P}. "P \emph{if} Q" means \inline{Q → P}. Watch the direction when translating these phrases.
+
+\end{example}
+\subsection*{If and only if: \inline{P ↔ Q}}
+\begin{example}
+"Three is less than five \emph{if and only if} five is greater than three." The \textbf{equivalence} \inline{P ↔ Q} states \emph{both directions}, \inline{P → Q} and \inline{Q → P}. This is a logical connective; \inline{:=} instead introduces the body of a definition.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (3 < 5 ↔ 5 > 3)\par
+\end{leanbox}
+\section{Quantifiers}
+\pdfdest name {lesson-3} xyz
+\pdfoutline goto name {lesson-3} {Quantifiers}
+\begin{example}
+The \textbf{quantifier} \inline{∀} expresses "\emph{for all}". Write the variable and its type before the comma, then the statement about it. In \inline{∀ n : ℤ, n \textasciicircum{} 2 ≥ 0}, the variable \inline{n} ranges over all integers and is available throughout the statement after the comma. The whole expression is a proposition.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (∀ n : ℤ, n \textasciicircum{} 2 ≥ 0)\par
+\end{leanbox}
+\begin{example}
+The quantifier \inline{∃} expresses "\emph{there exists}". "There is an integer whose square is nine" becomes the statement below.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (∃ n : ℤ, n \textasciicircum{} 2 = 9)\par
+\end{leanbox}
+\begin{example}
+"For all integers \inline{a} and \inline{b}, changing their order does not change their sum." We can group variables of the same type, just as in function definitions.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (∀ a b : ℤ, a + b = b + a)\par
+\end{leanbox}
+\begin{example}
+"\emph{There is} a largest natural number." First choose a natural number \inline{m}, then say that every natural number \inline{n} is at most \inline{m}. This is a valid proposition, even though it is false.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (∃ m : ℕ, ∀ n : ℕ, n ≤ m)\par
+\end{leanbox}
+\section{Scope, restrictions, and quantifier order}
+\pdfdest name {lesson-4} xyz
+\pdfoutline goto name {lesson-4} {Scope, restrictions, and quantifier order}
+\subsection*{Restricting "for all" and "there exists"}
+\begin{example}
+"Every \emph{positive} rational number has a positive reciprocal." Quantify over all rationals, then use \inline{→} to restrict the claim to positive ones. The sentence says what happens if the input is positive; it does not say that every rational number is positive.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (∀ x : ℚ, 0 < x → 0 < 1 / x)\par
+\end{leanbox}
+\begin{example}
+"There is a positive integer whose square is nine." Here we need \inline{∧}: the chosen integer must satisfy \textbf{both requirements}. Using \inline{→} would only require its square to be nine if it happened to be positive.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (∃ n : ℤ, 0 < n ∧ n \textasciicircum{} 2 = 9)\par
+\end{leanbox}
+\begin{example}
+Compare these readings. Both expressions have type \inline{Prop}, but they say different things. A type check \emph{cannot tell us} whether we translated a sentence correctly; we also need to read the statement we wrote.
+
+\end{example}
+\begin{example}
+"Every positive integer has a nonnegative square."
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (∀ n : ℤ, 0 < n → 0 ≤ n \textasciicircum{} 2)\par
+\end{leanbox}
+\begin{example}
+"Every integer is positive and has a nonnegative square."
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (∀ n : ℤ, 0 < n ∧ 0 ≤ n \textasciicircum{} 2)\par
+\end{leanbox}
+\subsection*{The order of quantifiers matters}
+\begin{example}
+"There is \emph{one} natural number that bounds every natural number." The choice of \inline{m} is made before \inline{n}, so the \textbf{same} \inline{m} must work for all \inline{n}.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (∃ m : ℕ, ∀ n : ℕ, n ≤ m)\par
+\end{leanbox}
+\begin{example}
+"Every natural number has some natural number at least as large as it." Now \inline{m} is chosen after \inline{n}, so it may \textbf{depend on} \inline{n}. Swapping the quantifiers changes the statement, even though the inequality stays the same.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (∀ n : ℕ, ∃ m : ℕ, n ≤ m)\par
+\end{leanbox}
+\subsection*{Negation and its scope}
+\begin{example}
+"\emph{Not every} integer is nonnegative" and "\emph{Every} integer is \emph{not} nonnegative" say different things. In the first, we negate the universal statement. In the second, the negation is \textbf{inside} the quantifier.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (¬ (∀ n : ℤ, 0 ≤ n))\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (∀ n : ℤ, ¬ (0 ≤ n))\par
+\end{leanbox}
+\begin{example}
+"There is \emph{no} largest natural number." Negate the whole statement that a largest natural number exists.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (¬ (∃ m : ℕ, ∀ n : ℕ, n ≤ m))\par
+\end{leanbox}
+\begin{example}
+"No integer has square equal to minus one." We can say that such an integer does not exist, or say that every integer's square differs from minus one. Both express this sentence.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (¬ (∃ n : ℤ, n \textasciicircum{} 2 = -1))\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (∀ n : ℤ, n \textasciicircum{} 2 ≠ -1)\par
+\end{leanbox}
+\subsection*{Grouping assumptions}
+\begin{example}
+"For all integers \inline{a}, \inline{b}, and \inline{c}, if \inline{a ≤ b} and \inline{b ≤ c}, then \inline{a ≤ c}." We can combine the assumptions with \inline{∧}, or write successive implications. As before, \inline{P → Q → R} means \inline{P → (Q → R)}. Keep parentheses around mixed connectives until their grouping is familiar.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (∀ a b c : ℤ, (a ≤ b ∧ b ≤ c) → a ≤ c)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (∀ a b c : ℤ, a ≤ b → b ≤ c → a ≤ c)\par
+\end{leanbox}
+\section{Defining propositions, predicates, and relations}
+\pdfdest name {lesson-5} xyz
+\pdfoutline goto name {lesson-5} {Defining propositions, predicates, and relations}
+\subsection*{Naming a complete statement}
+\begin{example}
+Use \inline{def Name : Prop := statement} to give a proposition a name. This \textbf{names} the statement; it does not assert that the statement is \emph{true}. Here \inline{:=} supplies the body of the definition, just as it did for functions.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} ExistsLargestNatural : Prop :=\par
+\hangindent=1em\hangafter=1\strut \hspace*{1.0em}∃ m : ℕ, ∀ n : ℕ, n ≤ m\par
+\end{leanbox}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} ExistsLargestNatural\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (¬ ExistsLargestNatural)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#print} ExistsLargestNatural\par
+\end{leanbox}
+\subsection*{Predicates: statements with an input}
+\begin{example}
+"The integer \inline{n} is even" depends on \inline{n}. We express it by saying that \inline{n} is twice some integer. A function returning \inline{Prop} is called a \textbf{predicate}. Its output is a statement about the input, rather than a computed truth value.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} IsEvenInt (n : ℤ) : Prop :=\par
+\hangindent=1em\hangafter=1\strut \hspace*{1.0em}∃ k : ℤ, n = 2 * k\par
+\end{leanbox}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} IsEvenInt\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} IsEvenInt 6\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} IsEvenInt 7\par
+\end{leanbox}
+\begin{example}
+The \textbf{parameter form} above and the \textbf{lambda form} below define the same predicate. For each integer input, they produce the same statement about that integer.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} IsEvenIntLambda : ℤ → Prop :=\par
+\hangindent=1em\hangafter=1\strut \hspace*{1.0em}{\color{teal}\bfseries fun} n ↦ ∃ k : ℤ, n = 2 * k\par
+\end{leanbox}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} IsEvenIntLambda\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} IsEvenIntLambda (-4)\par
+\end{leanbox}
+\subsection*{Relations: statements with several inputs}
+\begin{example}
+"The integer \inline{a} divides the integer \inline{b}" means that \inline{b} is \inline{a} times some integer. A predicate with two inputs is called a \textbf{binary relation}. The \textbf{input order} matters: \inline{DividesInt 2 6} says that \inline{2} divides \inline{6}, whereas \inline{DividesInt 6 2} says the reverse.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} DividesInt (a b : ℤ) : Prop :=\par
+\hangindent=1em\hangafter=1\strut \hspace*{1.0em}∃ k : ℤ, b = a * k\par
+\end{leanbox}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} DividesInt\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} DividesInt 2\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} DividesInt 2 6\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} DividesInt 6 2\par
+\end{leanbox}
+\section{Building statements from named predicates}
+\pdfdest name {lesson-6} xyz
+\pdfoutline goto name {lesson-6} {Building statements from named predicates}
+\begin{example}
+"Every even integer stays even when we add two." The definition lets us write the statement without repeating its existential formula. The quantified integer is the input to the predicate on each side.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (∀ n : ℤ, IsEvenInt n → IsEvenInt (n + 2))\par
+\end{leanbox}
+\begin{example}
+"An integer is even if and only if it is divisible by two."
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (∀ n : ℤ, IsEvenInt n ↔ DividesInt 2 n)\par
+\end{leanbox}
+\begin{example}
+"If \inline{a} divides \inline{b} and \inline{b} divides \inline{c}, then \inline{a} divides \inline{c}." Quantify over all three integers, then combine the two assumptions.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (∀ a b c : ℤ, (DividesInt a b ∧ DividesInt b c) → DividesInt a c)\par
+\end{leanbox}
+\subsection*{A predicate can be an input too}
+\begin{example}
+"There is an integer satisfying the property \inline{P}." Here the input is \textbf{itself a predicate} \inline{ℤ → Prop}. The output says that the property holds for at least one integer. Supply a lambda expression to choose the property, just as we supplied numerical functions in Basics.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} HasIntegerSolution (P : ℤ → Prop) : Prop :=\par
+\hangindent=1em\hangafter=1\strut \hspace*{1.0em}∃ n : ℤ, P n\par
+\end{leanbox}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} HasIntegerSolution\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} HasIntegerSolution ({\color{teal}\bfseries fun} n ↦ n \textasciicircum{} 2 = 4)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} HasIntegerSolution ({\color{teal}\bfseries fun} n ↦ n \textasciicircum{} 2 = -1)\par
+\end{leanbox}
+\subsection*{Properties of functions}
+\begin{example}
+A rational-valued sequence has type \inline{ℕ → ℚ}. "The sequence \inline{f} is \textbf{nondecreasing}" means that whenever one index is at most another, the corresponding values are in the same order. This definition takes a function and returns a proposition.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} IsNondecreasing (f : ℕ → ℚ) : Prop :=\par
+\hangindent=1em\hangafter=1\strut \hspace*{1.0em}∀ m n : ℕ, m ≤ n → f m ≤ f n\par
+\end{leanbox}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} IsNondecreasing\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} IsNondecreasing ({\color{teal}\bfseries fun} n ↦ (n : ℚ) \textasciicircum{} 2)\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} IsNondecreasing ({\color{teal}\bfseries fun} n ↦ 1 / ((n : ℚ) + 1))\par
+\end{leanbox}
+\begin{example}
+"The sequence \inline{f} is \textbf{bounded above}." There must be \textbf{one} rational bound \inline{M} that works for all indices \inline{n}. Put \inline{∃ M} before \inline{∀ n} so the bound cannot depend on the index.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries def} IsBoundedAbove (f : ℕ → ℚ) : Prop :=\par
+\hangindent=1em\hangafter=1\strut \hspace*{1.0em}∃ M : ℚ, ∀ n : ℕ, f n ≤ M\par
+\end{leanbox}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} IsBoundedAbove\par
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} IsBoundedAbove ({\color{teal}\bfseries fun} n ↦ 1 / ((n : ℚ) + 1))\par
+\end{leanbox}
+\begin{example}
+"There is a rational-valued sequence that is both nondecreasing and bounded above." We can quantify over functions too. Here the same sequence \inline{f} must satisfy \textbf{both properties}, which we express using \inline{∧}.
+
+\end{example}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut {\color{teal}\bfseries \#check} (∃ f : ℕ → ℚ, IsNondecreasing f ∧ IsBoundedAbove f)\par
+\end{leanbox}
+\section{Exercises}
+\pdfdest name {lesson-7} xyz
+\pdfoutline goto name {lesson-7} {Exercises}
+For exercises 1–9, translate each sentence into a Lean proposition and use \inline{\#check} to check its type. For exercises 10–13, compare the proposed translations. For exercises 14–18 and 20, write definitions with \inline{def} and check their types. Exercise 19 asks you to read a statement involving a function. Remember that a type check confirms the expression is a proposition, not that it is \emph{true} or that it \emph{matches the intended sentence}.
+
+\begin{exercisegroup}
+\exercise{1}
+"Every integer has a nonnegative square, and every integer has a nonnegative fourth power." Write this as one proposition. Then write another version using a \textbf{single quantifier} and an \inline{∧} inside it.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{2}
+"There is an integer whose cube is \inline{-8} and whose square is \inline{4}." Make sure the \textbf{same integer} satisfies both conditions.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{3}
+"There is a positive integer whose square is less than \inline{10}." Include positivity as a condition on the chosen integer.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{4}
+"An integer's square is zero if and only if the integer itself is zero." State this for all integers.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{5}
+"Every rational number strictly between \inline{0} and \inline{1} has square less than \inline{1}." Combine the two restrictions on the rational number before the implication.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{6}
+"For all integers \inline{n}, either \inline{n} or \inline{n + 1} is even." Use \inline{IsEvenInt} in your translation.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{7}
+Translate both sentences, paying attention to the direction of implication:
+
+\begin{list}{\textbullet}{\setlength{\leftmargin}{1em}\setlength{\labelsep}{0.4em}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}\setlength{\topsep}{2pt}}
+\item "An integer is even \emph{only if} its square is even."
+\item "An integer is even \emph{if} its square is even."
+\end{list}
+Then combine the two directions into a statement using \inline{↔}.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{8}
+"There is no smallest integer." First write the statement that a smallest integer exists, then negate it.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{9}
+"Every rational number has a larger rational number." The larger number may \emph{depend on} the original one.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{10}
+Which expression says "There is a positive integer whose square is \inline{9}"? Read both expressions in words and use \inline{\#check} to check their types.
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut ∃ n : ℤ, 0 < n ∧ n \textasciicircum{} 2 = 9\par
+\hangindent=1em\hangafter=1\strut ∃ n : ℤ, 0 < n → n \textasciicircum{} 2 = 9\par
+\end{leanbox}
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{11}
+Match each sentence to its formal statement. Does the choice of the integer being added depend on the original integer?
+
+\begin{list}{\textbullet}{\setlength{\leftmargin}{1em}\setlength{\labelsep}{0.4em}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}\setlength{\topsep}{2pt}}
+\item "For all integers \inline{x}, there is an integer we can add to \inline{x} to get zero."
+\item "There is \emph{one} integer we can add to every integer to get zero."
+\end{list}
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut ∃ y : ℤ, ∀ x : ℤ, x + y = 0\par
+\hangindent=1em\hangafter=1\strut ∀ x : ℤ, ∃ y : ℤ, x + y = 0\par
+\end{leanbox}
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{12}
+Which expression says "\emph{Not every} integer is the square of an integer"? Translate the other expression into a different sentence.
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut ¬ (∀ n : ℤ, ∃ k : ℤ, n = k \textasciicircum{} 2)\par
+\hangindent=1em\hangafter=1\strut ∀ n : ℤ, ¬ (∃ k : ℤ, n = k \textasciicircum{} 2)\par
+\end{leanbox}
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{13}
+Someone translates "Every positive integer has a positive square" as \inline{∀ n : ℤ, 0 < n ∧ 0 < n \textasciicircum{} 2}. The expression has type \inline{Prop}, but it says more than the sentence does. Replace \textbf{one connective} to correct it, then check the corrected expression's type.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{14}
+Define \inline{IsOddInt : ℤ → Prop} to say that its input is \inline{2 * k + 1} for some integer \inline{k}. Write both parameter form and lambda form, using the name \inline{IsOddIntLambda} for the latter. Check both definitions and their applications to \inline{-3} and \inline{4}.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{15}
+Define \inline{IsCommonDivisorInt} with integer inputs \inline{d}, \inline{a}, and \inline{b} to say that \inline{d} divides both \inline{a} and \inline{b}. Reuse \inline{DividesInt}. Predict and check the types after supplying just \inline{2}, then \inline{2} and \inline{6}, then all three inputs \inline{2}, \inline{6}, and \inline{10}.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{16}
+Define \inline{IsLeastNaturalWith} with inputs \inline{P : ℕ → Prop} and \inline{m : ℕ} to say that \inline{m} is the least natural number satisfying \inline{P}. Require both that \inline{P m} holds and that \inline{m} is at most every natural number satisfying \inline{P}. Check the type after supplying \inline{fun n : ℕ ↦ 5 ≤ n}.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{17}
+Define \inline{IsUpperBoundInt} with inputs \inline{u : ℤ} and \inline{P : ℤ → Prop} to say that every integer satisfying \inline{P} is at most \inline{u}. Check the types after supplying \inline{2}, then both \inline{2} and the predicate \inline{fun n : ℤ ↦ n \textasciicircum{} 2 = 4}.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{18}
+Define \inline{HasIntegerRoot} with input \inline{f : ℤ → ℤ} to say that \inline{f} takes the value \inline{0} at some integer. Check its type and its applications to \inline{fun n : ℤ ↦ n \textasciicircum{} 2 - 4} and \inline{fun n : ℤ ↦ n \textasciicircum{} 2 + 1}.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{19}
+Which sentence matches the proposition below?
+
+\begin{leanbox}
+\hangindent=1em\hangafter=1\strut ∀ f : ℕ → ℚ, IsBoundedAbove f → ¬ (∀ n : ℕ, f n < f (n + 1))\par
+\end{leanbox}
+\begin{list}{\textbullet}{\setlength{\leftmargin}{1em}\setlength{\labelsep}{0.4em}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}\setlength{\topsep}{2pt}}
+\item "Every bounded-above rational-valued sequence \emph{fails} to increase strictly at \emph{every} step."
+\item "Every bounded-above rational-valued sequence \emph{never} increases strictly at \emph{any} step."
+\end{list}
+Identify where the two readings place the negation relative to \inline{∀ n}.
+
+\end{exercisegroup}
+\begin{exercisegroup}
+\exercise{20}
+Define \inline{HasLargestValue} with input \inline{f : ℕ → ℚ} to mean "The sequence \inline{f} has a \textbf{largest term}." Say that there is an index \inline{m : ℕ} such that \inline{f n ≤ f m} for all indices \inline{n : ℕ}. The largest value must be a term \inline{f m} of the sequence; an upper bound that is \emph{never attained} is not enough. Check its type and its applications to \inline{fun n : ℕ ↦ 1 / ((n : ℚ) + 1)} and \inline{fun n : ℕ ↦ (n : ℚ) / ((n : ℚ) + 1)}.
+
+\end{exercisegroup}
+\label{lastpage}
+\end{multicols}
+\end{document}
